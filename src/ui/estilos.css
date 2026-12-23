@@ -1,0 +1,87 @@
+/* ─── Estilos comunes · Rol D ─────────────────────────────────────────────── */
+:root {
+  --fondo: #0b1020;
+  --panel: #151c33;
+  --borde: #273150;
+  --texto: #e8ecf5;
+  --suave: #9aa4bf;
+  --acento: #e85d04;
+  --directo: #e5383b;
+  --ok: #2bb673;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; }
+h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 .5rem; }
+code { background: var(--panel); padding: .1em .35em; border-radius: 4px; }
+
+.boton {
+  display: inline-block; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--acento); color: white; font: inherit; font-weight: 600;
+  padding: .6rem 1rem; text-decoration: none; text-align: center;
+}
+.boton:disabled { opacity: .5; cursor: default; }
+.boton-secundario { background: var(--panel); border: 1px solid var(--borde); }
+.boton-grande { font-size: 1.15rem; padding: .9rem 1.4rem; }
+
+.insignia { padding: .35rem .7rem; border-radius: 999px; font-size: .85rem; background: var(--panel); }
+.insignia.online { color: var(--ok); }
+.insignia.offline { color: var(--suave); }
+.insignia.error { color: #ff6b6b; }
+.insignia.directo { background: var(--directo); color: white; font-weight: 700; }
+
+.pequeno { font-size: .85rem; color: var(--suave); }
+.aviso { background: #3a2a10; border-left: 4px solid var(--acento); padding: .7rem 1rem; border-radius: 6px; max-width: 32rem; }
+
+/* Inicio y pantallas sencillas */
+.inicio, .centrado {
+  min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center;
+}
+.inicio h1 { font-size: 2.6rem; }
+.lema { color: var(--suave); margin-top: -.5rem; }
+.inicio-botones { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.nota { color: var(--suave); font-size: .9rem; }
+
+/* Cámara (móvil) */
+.camara { position: fixed; inset: 0; background: black; }
+.camara-video { width: 100%; height: 100%; object-fit: cover; }
+.camara-barra {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: .5rem;
+  justify-content: space-between; align-items: center;
+  padding: 1rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) 1rem;
+  background: linear-gradient(transparent, rgba(0,0,0,.7));
+}
+
+/* Realizador (portátil) */
+.realizador {
+  display: grid; gap: 1rem; padding: 1rem; min-height: 100dvh;
+  grid-template-columns: 1fr 240px;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "barra barra" "monitor lateral" "camaras lateral";
+}
+.barra-superior { grid-area: barra; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.monitor { grid-area: monitor; }
+.monitor-video {
+  width: 100%; aspect-ratio: 16 / 9; background: black; border-radius: 10px;
+  border: 3px solid var(--directo); object-fit: contain; display: block;
+}
+.monitor-video.vacio { display: grid; place-items: center; color: var(--suave); border-color: var(--borde); }
+.camaras { grid-area: camaras; }
+.camaras-lista { display: flex; gap: .75rem; flex-wrap: wrap; }
+.miniatura {
+  width: 200px; padding: 0; border: 3px solid var(--borde); border-radius: 8px; overflow: hidden;
+  background: black; color: var(--texto); cursor: pointer; font: inherit; position: relative;
+}
+.miniatura video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.miniatura span { position: absolute; left: .4rem; top: .3rem; background: rgba(0,0,0,.6); padding: .1rem .4rem; border-radius: 4px; font-size: .8rem; }
+.miniatura.en-directo { border-color: var(--directo); }
+.lateral { grid-area: lateral; background: var(--panel); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.qr { background: white; border-radius: 8px; width: 100% !important; height: auto !important; }
+
+@media (max-width: 800px) {
+  .realizador { grid-template-columns: 1fr; grid-template-areas: "barra" "monitor" "camaras" "lateral"; }
+}
