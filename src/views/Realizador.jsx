@@ -1,97 +1,170 @@
-// ─── /realizador · Mesa de realización (portátil) ───────────────────────────
-// Crea la sala, enseña el QR para las cámaras y recibe sus vídeos.
-// De momento el «monitor de salida» es un <video>; el rol B lo sustituirá por
-// el compositor en canvas (tarjeta «Pintar una cámara en un canvas»).
-// ────────────────────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { crearSala, urlCamara, urlEspectador, explicarError } from '../net/peer.js'
+import { Compositor } from '../realizacion/compositor.js'
 
-// <video> que muestra un MediaStream
-function VideoStream({ stream, muted = true, className }) {
+
+// La función que sirve para mostrar el video en directo dentro de las miniaturas de las cámaras
+function VideoStream({ stream, className }) {
   const ref = useRef(null)
+
   useEffect(() => {
+    // Compruba si la etiqueta <video> ya exista y el vídeo que está reproduciendo ahora no es el mismo stream
+    // Si cumple las dos condiciones, asigna el nuevo vídeo a la etiqueta <video>
     if (ref.current && ref.current.srcObject !== stream) ref.current.srcObject = stream
   }, [stream])
-  return <video ref={ref} className={className} autoPlay playsInline muted={muted} />
+
+  // Devuelve la etiqueta <video> con el nuevo contenido
+  return <video ref={ref} className={className} autoPlay playsInline muted />
 }
 
 export default function Realizador() {
-  const [sala, setSala] = useState('')
-  const [estado, setEstado] = useState('Creando la sala…')
+  const [sala, setSala] = useState('') // id de la sala creada
+  const [estado, setEstado] = useState('Creando la sala…') // El mensaje de estado situada en la parte superior
+
   const [hayError, setHayError] = useState(false)
-  const [camaras, setCamaras] = useState([]) // [{ id, nombre, stream }]
+
+  const [camaras, setCamaras] = useState([]) // Lista de cámaras conectadas [{ id, nombre, stream }]
   const [activa, setActiva] = useState(null) // id de la cámara en directo
 
   const qrRef = useRef(null)
-  const datosRef = useRef(new Map()) // id cámara → DataConnection
-  const contadorRef = useRef(0)
-  const activaRef = useRef(null)
+  const canvasRef = useRef(null)
+
+  const compositorRef = useRef(null)
+  const datosRef = useRef(new Map()) // Asocia cada id de cámara con su canal de datos
+  const contadorRef = useRef(0) // Contador para ir nombrando las cámaras que llegan
+  const activaRef = useRef(null) // Guarda el id de la cámara en directo actual
+
+  // Usamos la cámara seleccionada o, si no hay ninguna, la primera cámara disponible
+  const enDirectoId = camaras.some((c) => c.id === activa) ? activa : (camaras[0]?.id ?? null)
+  // Obtener el objeto de la cámara activa
+  const camaraActiva = camaras.find((c) => c.id === enDirectoId)
 
   useEffect(() => {
+    // Crear e iniciar una instancia de Compositor
+    const compositor = new Compositor(canvasRef.current, { fps: 30 })
+    compositorRef.current = compositor
+    compositor.iniciar()
+
+    // Cuando cierra o desmonta el componente
+    return () => {
+      compositor.detener() // Detiene el Compositor
+      // Borra la referencia de compositor
+      if (compositorRef.current === compositor) compositorRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const compositor = compositorRef.current // Obtener el compositor
+    if (!compositor) return
+
+    // Creamos un conjunto con los id de todas las cámaras conectadas
+    const idsActuales = new Set(camaras.map((c) => c.id))
+
+    // Recorremos y registramos todas las cámaras del estado de React
+    for (const camara of camaras) {
+      compositor.setFuente(camara.id, camara.stream)
+    }
+
+    // Ahora recorremos los id de las cámaras que tienen almacenadas el compositor
+    for (const id of compositor.idsFuentes()) {
+      // Si algún id de cámara no está, significa que ha desconectado, lo quitamos
+      if (!idsActuales.has(id)) compositor.quitarFuente(id)
+    }
+  }, [camaras]) // Se ejecuta cada vez que cambia la lista de cámaras (al entrar o salir)
+
+  useEffect(() => {
+    // Si el compositor existe, actualizamos el estado
+    compositorRef.current?.setEstado({ camaraActivaId: enDirectoId })
+  }, [enDirectoId]) // Se ejecuta cada vez que cambia enDirectoId
+
+  useEffect(() => {
+    // Crear un objeto peer que nos permite gestionar las conexiones
     const peer = crearSala()
 
+    // Se ejecuta cuando PeerJS haya abierto correctamente la conexión
     peer.on('open', (id) => {
       setSala(id)
       setHayError(false)
       setEstado('Sala abierta. Escanea el QR con los móviles de la grada.')
     })
 
-    // Llamada entrante de una cámara: contestamos sin enviar nada de vuelta
+    // Se ejecuta cada vez que otro dispositivo intenta conectar
     peer.on('call', (call) => {
+      // Si la conexión no es de tipo cámara, ignoramos esta llamada
       if (call.metadata?.tipo !== 'camara') return
-      call.answer()
+
+      call.answer() // Aceptar la llamada
+
+      // Se ejecuta cuando recibimos el stream multimedia
       call.on('stream', (stream) => {
+        // Actualizar la lista de cámaras
         setCamaras((prev) => {
-          if (prev.some((c) => c.id === call.peer)) return prev
-          contadorRef.current += 1
+          // Comprobar si la cámara que conecta ya está registrada
+          if (prev.some((c) => c.id === call.peer)) return prev // Devolvemos directamente sin registrar otra vez
+
+          contadorRef.current += 1 // Incrementar el contador
+
+          // Añadir la nueva cámara
           return [...prev, { id: call.peer, nombre: `Cam ${contadorRef.current}`, stream }]
         })
       })
+
+      // La función local para eliminar una cámara del array cuando se desconecta
       const quitar = () => {
+        // Actualizar la cámara, conservar todas cuyo id sea diferente del id de la cámara desconectada
         setCamaras((prev) => prev.filter((c) => c.id !== call.peer))
       }
+
+      // Ejecutamos la función de quitar() cuando detectamos el cierre o errores de la llamada
       call.on('close', quitar)
       call.on('error', quitar)
     })
 
-    // Canal de datos de cada cámara (para avisarle de que está en directo)
+    // Se ejecuta cuando un dispositivo envia mensajes y datos
     peer.on('connection', (conn) => {
-      if (conn.metadata?.tipo !== 'camara') return
+      if (conn.metadata?.tipo !== 'camara') return // Comprobar el tipo de conexión
+
+      // Esperar a que la conexión esté abierta
       conn.on('open', () => {
-        datosRef.current.set(conn.peer, conn)
+        datosRef.current.set(conn.peer, conn) // Guardamos el canal de datos
+        // Enviar un primer mensaje diciendole si está en directo o en espera (true/false)
         conn.send({ tipo: 'en-directo', valor: conn.peer === activaRef.current })
       })
+
+      // Eliminar la conexión cuando se cierra el canal
       conn.on('close', () => datosRef.current.delete(conn.peer))
     })
 
+    // Se ejecuta cuando hay cualquier problema
     peer.on('error', (err) => {
       setHayError(true)
       setEstado(explicarError(err))
     })
 
+    // Cuando el usuario salga de la página, cierra la sala
     return () => peer.destroy()
   }, [])
 
-  // Pintar el QR cuando ya tenemos sala
+  // Dibujar el QR cuando ya tenemos sala
   useEffect(() => {
+    // Si tenemos una sala y un canvas
     if (sala && qrRef.current) {
+      // Generar el QR y dibujarlo dentro del canvas
       QRCode.toCanvas(qrRef.current, urlCamara(sala), { width: 180, margin: 1 })
     }
-  }, [sala])
-
-  // Cámara en directo: la elegida o, si no hay ninguna (o se ha ido), la primera
-  const enDirectoId = camaras.some((c) => c.id === activa) ? activa : (camaras[0]?.id ?? null)
+  }, [sala]) // Se ejecuta cada vez que cambia el id de la sala
 
   // Avisar a todas las cámaras de cuál está en directo
   useEffect(() => {
-    activaRef.current = enDirectoId
+    activaRef.current = enDirectoId // Guardar el id de la cámara que actualmente está en directo
+
+    // Recorrer todas las conexiones
     datosRef.current.forEach((conn, id) => {
+      // Enviamos el mensaje si la conexión está abierta
       if (conn.open) conn.send({ tipo: 'en-directo', valor: id === enDirectoId })
     })
-  }, [enDirectoId])
-
-  const camaraActiva = camaras.find((c) => c.id === enDirectoId)
+  }, [enDirectoId]) // Se ejecuta cada vez que cambia la cámara seleccionada
 
   return (
     <main className="realizador">
@@ -101,12 +174,13 @@ export default function Realizador() {
       </header>
 
       <section className="monitor">
-        <h2>Salida</h2>
-        {camaraActiva ? (
-          <VideoStream stream={camaraActiva.stream} className="monitor-video" />
-        ) : (
-          <div className="monitor-video vacio">Esperando cámaras…</div>
-        )}
+        <h2>Salida ({camaraActiva ? camaraActiva.nombre : 'sin cámara'})</h2>
+        <canvas
+          ref={canvasRef}
+          width={1280}
+          height={720}
+          className="monitor-video monitor-canvas"
+        />
       </section>
 
       <section className="camaras">
