@@ -438,3 +438,64 @@ code {
 .racha {
   margin: 0;
 }
+
+/* Audio (panel del realizador) */
+.panel-audio {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.canales-audio {
+  display: flex;
+  justify-content: space-between;
+}
+
+.canal-audio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: .8rem;
+}
+
+.canal-audio small {
+  color: var(--suave);
+}
+
+.canal-controles {
+  display: flex;
+  gap: .4rem;
+}
+
+.fader {
+  writing-mode: vertical-lr;
+  direction: rtl; /* El máximo arriba */
+  width: 1.5rem;
+  height: 90px;
+  margin: 0;
+  accent-color: var(--acento);
+}
+
+.vumetro {
+  background: var(--fondo);
+  border-radius: 3px;
+}
+
+.origen-pista select {
+  width: 100%;
+  margin-top: .25rem;
+  padding: .4rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+}
+
+/* Botón para quitar el silencio del espectador */
+.espectador-sonido {
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+}
