@@ -33,6 +33,7 @@ export class Compositor {
 
     this.transicion = null
     this.raf = null
+    this.capas = new Map() // nombre -> función que pinta encima del vídeo (marcador, rótulos…)
 
     // Comprobar si el navegador soporta la función de captureStream
     this.stream = typeof canvas.captureStream === 'function' ? canvas.captureStream(fps) : null
@@ -172,6 +173,12 @@ export class Compositor {
     return this.fuentes.get(id)?.video ?? null
   }
 
+  // Añade (o quita, con null) una capa que se pinta sobre el vídeo en cada fotograma
+  setCapa(nombre, pintar) {
+    if (pintar) this.capas.set(nombre, pintar)
+    else this.capas.delete(nombre)
+  }
+
   // Método para cambiar el estado y activar la transición
   setEstado(parcial) {
     // El objeto nuevo que mezcla el estado anterior con los cambios recibidos
@@ -277,6 +284,9 @@ export class Compositor {
         ctx.restore() // Recuperar el pincel (opacidad a 1)
       }
     }
+
+    // Capas: van después de la transición para que no se fundan con el plano
+    for (const pintar of this.capas.values()) pintar(ctx, w, h, ahora)
 
     // Marca de agua
     const s = w / 1280
