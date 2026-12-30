@@ -31,9 +31,29 @@ export function crearPeer(id) {
   return new Peer(id, { config: { iceServers } })
 }
 
-/** El realizador crea la sala: un Peer con un id corto y legible. */
-export function crearSala() {
-  return crearPeer(idAleatorio())
+// Guarda un id en la pestaña para conservarlo al recargar la página.
+function idGuardado(clave, crear) {
+  const guardado = sessionStorage.getItem(clave)
+  if (guardado) return guardado
+  const nuevo = crear()
+  sessionStorage.setItem(clave, nuevo)
+  return nuevo
+}
+
+/** Id corto y legible de la sala. Se conserva si el realizador recarga. */
+export function idDeSala() {
+  return idGuardado('pachanga-sala', idAleatorio)
+}
+
+/** Olvida la sala guardada y crea otra. */
+export function nuevoIdDeSala() {
+  sessionStorage.removeItem('pachanga-sala')
+  return idDeSala()
+}
+
+/** Id fijo de este móvil, para que al reconectar siga siendo la misma cámara. */
+export function idDeCamara() {
+  return idGuardado('pachanga-camara', () => Math.random().toString(36).slice(2, 10))
 }
 
 /** URL que se pone en el QR para que un móvil entre como cámara. */

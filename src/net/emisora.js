@@ -4,6 +4,8 @@
 // llamada PeerJS que lleva la salida (vídeo del canvas + audio mezclado).
 // ────────────────────────────────────────────────────────────────────────────
 
+import { vigilar } from './enlace.js'
+
 // El portátil envía un vídeo a cada espectador, así que la subida y la CPU
 // crecen con cada uno. Se puede cambiar con VITE_MAX_ESPECTADORES.
 export const MAX_ESPECTADORES = Number(import.meta.env.VITE_MAX_ESPECTADORES) || 5
@@ -38,7 +40,11 @@ export class Emisora {
       this.alCambiar?.(this.espectadores.size)
       this.llamar(conn.peer)
     })
-    conn.on('close', () => this.quitar(conn))
+    let parar = null
+    conn.on('open', () => {
+      parar = vigilar(conn, () => { this.quitar(conn); conn.close() })
+    })
+    conn.on('close', () => { parar?.(); this.quitar(conn) })
     conn.on('error', () => this.quitar(conn))
   }
 
