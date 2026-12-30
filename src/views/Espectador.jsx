@@ -13,6 +13,7 @@ export default function Espectador() {
   const [stream, setStream] = useState(null)
   const [estado, setEstado] = useState('Conectando…')
   const [puedeReintentar, setPuedeReintentar] = useState(false)
+  const [silencio, setSilencio] = useState(true)
   const videoRef = useRef(null)
   const enlaceRef = useRef(null)
 
@@ -67,7 +68,27 @@ export default function Espectador() {
   return (
     <main className="espectador">
       {/* Empieza en silencio porque los navegadores bloquean el autoplay con sonido */}
-      <video ref={videoRef} className="espectador-video" autoPlay playsInline muted controls={Boolean(stream)} />
+      <video
+        ref={videoRef}
+        className="espectador-video"
+        autoPlay
+        playsInline
+        muted={silencio}
+        controls={Boolean(stream)}
+        onVolumeChange={(e) => setSilencio(e.currentTarget.muted)}
+      />
+      {stream && silencio && (
+        <button
+          className="boton boton-grande espectador-sonido"
+          onClick={() => {
+            // En el propio clic: si no, el navegador no permite el sonido
+            videoRef.current.muted = false
+            setSilencio(false)
+          }}
+        >
+          🔊 Activar sonido
+        </button>
+      )}
       {!stream && (
         <div className="espectador-espera">
           <h1>📺 Pachanga TV</h1>
