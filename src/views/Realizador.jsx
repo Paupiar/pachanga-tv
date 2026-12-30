@@ -20,10 +20,24 @@ function VideoStream({ stream, className }) {
   return <video ref={ref} className={className} autoPlay playsInline muted />
 }
 
+// Semáforo y datos de la conexión de una cámara (medidos en net/calidad.js)
+function Calidad({ datos }) {
+  if (!datos) return <p className="calidad">Midiendo…</p>
+  return (
+    <p className="calidad">
+      <i className={`semaforo ${datos.color}`} role="img" aria-label={`Conexión: ${datos.color}`} />
+      {datos.ancho}×{datos.alto} · {datos.fps} fps · {(datos.kbps / 1000).toFixed(1)} Mb/s
+      <br />
+      {datos.perdida.toFixed(1)} % perdidos{datos.ruta && ` · ${datos.ruta}`}
+    </p>
+  )
+}
+
 export default function Realizador() {
   // La red (sala, cámaras y espectadores) vive en net/useSala.js
   const {
     sala, estado, hayError, camaras, enDirectoId, elegirCamara, quitarCamara, espectadores, emisora,
+    calidad,
   } = useSala()
 
   const qrRef = useRef(null)
@@ -113,6 +127,7 @@ export default function Realizador() {
                 <VideoStream stream={c.stream} />
                 <span>{c.nombre}{c.conectada ? '' : ' · Reconectando…'}</span>
               </button>
+              {c.conectada && <Calidad datos={calidad.camaras[c.id]} />}
               {!c.conectada && (
                 <button className="miniatura-quitar" onClick={() => quitarCamara(c.id)} aria-label={`Quitar ${c.nombre}`}>
                   ✕
@@ -137,6 +152,9 @@ export default function Realizador() {
               👀 {espectadores} {espectadores === 1 ? 'espectador' : 'espectadores'}
               <span className="pequeno"> (máx. {MAX_ESPECTADORES})</span>
             </p>
+            {espectadores > 0 && (
+              <p className="pequeno">Subida: {(calidad.subidaKbps / 1000).toFixed(1)} Mb/s</p>
+            )}
             <button className="boton boton-secundario" onClick={() => navigator.clipboard.writeText(urlEspectador(sala))}>
               Copiar enlace para la familia
             </button>

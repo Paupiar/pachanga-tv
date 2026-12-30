@@ -7,6 +7,7 @@ import { crearPeer, explicarError, idDeSala, nuevoIdDeSala } from './peer.js'
 import { Emisora } from './emisora.js'
 import { camarasReducer, camarasVacias } from './camaras.js'
 import { mantenerSenal, vigilar } from './enlace.js'
+import { useCalidad } from './calidad.js'
 
 const REINTENTO_MS = 3000
 const MAX_ID_OCUPADO = 5
@@ -18,6 +19,9 @@ export function useSala() {
   const [camaras, enviar] = useReducer(camarasReducer, camarasVacias)
   const [espectadores, setEspectadores] = useState(0)
   const [emisora] = useState(() => new Emisora({ alCambiar: setEspectadores }))
+
+  const [llamadas] = useState(() => new Map()) // id de cámara -> llamada PeerJS
+  const calidad = useCalidad(llamadas, emisora)
 
   const canalesRef = useRef(new Map()) // id de cámara -> canal de datos
   const activaRef = useRef(null)
@@ -62,9 +66,16 @@ export function useSala() {
         if (call.metadata?.tipo !== 'camara') return
         call.answer() // Solo recibimos: contestamos sin enviar nada
         const id = call.metadata.idCamara ?? call.peer
-        call.on('stream', (stream) => enviar({ tipo: 'entra', id, peerId: call.peer, stream }))
-        call.on('close', () => enviar({ tipo: 'cae', peerId: call.peer }))
-        call.on('error', () => enviar({ tipo: 'cae', peerId: call.peer }))
+        const caida = () => {
+          if (llamadas.get(id) === call) llamadas.delete(id)
+          enviar({ tipo: 'cae', peerId: call.peer })
+        }
+        call.on('stream', (stream) => {
+          llamadas.set(id, call)
+          enviar({ tipo: 'entra', id, peerId: call.peer, stream })
+        })
+        call.on('close', caida)
+        call.on('error', caida)
       })
 
       mio.on('connection', (conn) => {
@@ -101,7 +112,7 @@ export function useSala() {
       clearTimeout(reintento)
       peer?.destroy()
     }
-  }, [emisora])
+  }, [emisora, llamadas])
 
   // Avisar a todas las cámaras de cuál está en directo
   useEffect(() => {
@@ -124,5 +135,6 @@ export function useSala() {
     quitarCamara,
     espectadores,
     emisora,
+    calidad,
   }
 }
