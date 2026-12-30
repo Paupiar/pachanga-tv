@@ -1,11 +1,33 @@
 // ─── /camara?sala=ID · Móvil en la grada ────────────────────────────────────
-// Captura la cámara (trasera por defecto) y el micro, y los envía al
-// realizador con PeerJS. Recibe por un canal de datos el aviso «EN DIRECTO».
+// Captura la cámara trasera y el micro, y los envía al realizador con PeerJS.
+// Recibe por un canal de datos el aviso «EN DIRECTO». Solo se graba en
+// horizontal: la emisión es 16:9 y un vídeo vertical perdería casi toda la imagen.
 // ────────────────────────────────────────────────────────────────────────────
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { idDeCamara } from '../net/peer.js'
 import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
+import { useVertical } from '../net/useVertical.js'
+
+// Android permite girar la pantalla desde la web si está a pantalla completa.
+// El iPhone no: ahí se pide a la persona que gire el móvil.
+async function ponerEnHorizontal() {
+  try {
+    await document.documentElement.requestFullscreen()
+    await screen.orientation.lock('landscape')
+  } catch {
+    // No disponible en este navegador: se queda el aviso de girar
+  }
+}
+
+// `environment` sin `exact`: en un móvil siempre da la trasera, y en un portátil,
+// que no tiene, da la webcam para poder hacer pruebas.
+function abrirCamara() {
+  return navigator.mediaDevices.getUserMedia({
+    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+    audio: true,
+  })
+}
 
 export default function Camara() {
   const [params] = useSearchParams()
@@ -17,37 +39,29 @@ export default function Camara() {
   const conectado = fase === 'conectado'
   const [fallo, setFallo] = useState('') // Problema con la cámara del móvil
   const [enDirecto, setEnDirecto] = useState(false)
-  const [trasera, setTrasera] = useState(true)
+
+  // La cámara no se abre hasta que el móvil está en horizontal. Una vez abierta,
+  // si se gira un momento no se corta la emisión: solo se tapa con el aviso.
+  const vertical = useVertical()
+  const [abierta, setAbierta] = useState(false)
+  if (empezado && !vertical && !abierta) setAbierta(true)
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const enlaceRef = useRef(null)
   const callRef = useRef(null)
-  const traseraRef = useRef(true) // Igual que `trasera`, para leerla desde los eventos
   const recuperandoRef = useRef(false)
-
-  // Pedir cámara + micro con la cámara elegida
-  async function abrirCamara(usarTrasera) {
-    return navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: usarTrasera ? 'environment' : 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-      },
-      audio: true,
-    })
-  }
 
   const vigilar = useEffectEvent(vigilarPistas)
 
   useEffect(() => {
-    if (!empezado || !sala) return
+    if (!abierta || !sala) return
     let cancelado = false
 
     async function iniciar() {
       try {
         setEstado('Abriendo la cámara…')
-        const stream = await abrirCamara(true)
+        const stream = await abrirCamara()
         if (cancelado) { stream.getTracks().forEach((t) => t.stop()); return }
         streamRef.current = stream
         videoRef.current.srcObject = stream
@@ -92,19 +106,21 @@ export default function Camara() {
       streamRef.current?.getTracks().forEach((t) => t.stop())
       enlaceRef.current?.cerrar()
     }
-  }, [empezado, sala])
+  }, [abierta, sala])
 
   // Cambia las pistas que se están enviando sin cortar la llamada (replaceTrack)
   async function sustituirPistas(nuevas) {
-    const stream = streamRef.current
+    const actuales = streamRef.current.getTracks()
     const emisores = callRef.current?.peerConnection?.getSenders() ?? []
     for (const pista of nuevas) {
-      const vieja = stream.getTracks().find((t) => t.kind === pista.kind)
       // Un sender conserva su pista aunque haya terminado, así se le reconoce
       await emisores.find((s) => s.track?.kind === pista.kind)?.replaceTrack(pista)
-      if (vieja) { vieja.stop(); stream.removeTrack(vieja) }
-      stream.addTrack(pista)
     }
+    const tipos = nuevas.map((t) => t.kind)
+    actuales.filter((t) => tipos.includes(t.kind)).forEach((t) => t.stop())
+    // Un MediaStream nuevo: Safari no refresca la vista previa si es el mismo objeto
+    const stream = new MediaStream([...actuales.filter((t) => !tipos.includes(t.kind)), ...nuevas])
+    streamRef.current = stream
     videoRef.current.srcObject = stream
     vigilarPistas(stream)
     setFallo('')
@@ -122,11 +138,11 @@ export default function Camara() {
     if (streamRef.current.getTracks().every((t) => t.readyState === 'live')) return
     recuperandoRef.current = true
     try {
-      const nuevo = await abrirCamara(traseraRef.current)
+      const nuevo = await abrirCamara()
       await sustituirPistas(nuevo.getTracks())
     } catch (err) {
       console.error(err)
-      setFallo('⚠ La cámara se ha parado. Pulsa 🔄 o recarga')
+      setFallo('⚠ La cámara se ha parado. Recarga la página')
     } finally {
       recuperandoRef.current = false
     }
@@ -140,21 +156,6 @@ export default function Camara() {
     document.addEventListener('visibilitychange', alVolver)
     return () => document.removeEventListener('visibilitychange', alVolver)
   }, [empezado])
-
-  async function cambiarCamara() {
-    const nueva = !trasera
-    try {
-      const nuevoStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: nueva ? 'environment' : 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-      })
-      await sustituirPistas(nuevoStream.getVideoTracks())
-      traseraRef.current = nueva
-      setTrasera(nueva)
-    } catch (err) {
-      console.error(err)
-      setFallo('⚠ No se ha podido cambiar de cámara')
-    }
-  }
 
   if (!sala) {
     return (
@@ -177,7 +178,11 @@ export default function Camara() {
           Asegúrate de tener permiso de las personas que salgan en la imagen,
           sobre todo si hay menores. La app no guarda el vídeo en ningún servidor.
         </p>
-        <button className="boton boton-grande" onClick={() => setEmpezado(true)}>
+        <p>📐 Pon el móvil en horizontal.</p>
+        <button
+          className="boton boton-grande"
+          onClick={() => { setEmpezado(true); ponerEnHorizontal() }}
+        >
           Empezar
         </button>
       </main>
@@ -194,10 +199,15 @@ export default function Camara() {
         {fase === 'perdido' && (
           <button className="boton" onClick={() => enlaceRef.current?.reintentar()}>Reintentar</button>
         )}
-        <button className="boton" onClick={cambiarCamara} disabled={!conectado}>
-          🔄 {trasera ? 'Delantera' : 'Trasera'}
-        </button>
       </div>
+      {vertical && (
+        <div className="camara-girar" role="alert">
+          <span className="camara-girar-icono" aria-hidden="true">📱</span>
+          <h1>Gira el móvil</h1>
+          <p>Solo se puede grabar en horizontal.</p>
+          <p className="pequeno">¿No gira? Quita el bloqueo de rotación del móvil.</p>
+        </div>
+      )}
     </main>
   )
 }
