@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { crearSala, urlCamara, urlEspectador, explicarError } from '../net/peer.js'
+import { Emisora } from '../net/emisora.js'
 import { Compositor } from '../realizacion/compositor.js'
 
 
@@ -31,6 +32,7 @@ export default function Realizador() {
   const canvasRef = useRef(null)
 
   const compositorRef = useRef(null)
+  const [emisora] = useState(() => new Emisora()) // Reparte la salida entre los espectadores
   const datosRef = useRef(new Map()) // Asocia cada id de cámara con su canal de datos
   const contadorRef = useRef(0) // Contador para ir nombrando las cámaras que llegan
   const activaRef = useRef(null) // Guarda el id de la cámara en directo actual
@@ -45,6 +47,7 @@ export default function Realizador() {
     const compositor = new Compositor(canvasRef.current, { fps: 30 })
     compositorRef.current = compositor
     compositor.iniciar()
+    emisora.setSalida(compositor.stream) // Lo que se ve en el canvas es lo que se emite
 
     // Cuando cierra o desmonta el componente
     return () => {
@@ -52,7 +55,7 @@ export default function Realizador() {
       // Borra la referencia de compositor
       if (compositorRef.current === compositor) compositorRef.current = null
     }
-  }, [])
+  }, [emisora])
 
   useEffect(() => {
     const compositor = compositorRef.current // Obtener el compositor
@@ -123,6 +126,10 @@ export default function Realizador() {
 
     // Se ejecuta cuando un dispositivo envia mensajes y datos
     peer.on('connection', (conn) => {
+      if (conn.metadata?.tipo === 'espectador') {
+        emisora.atender(peer, conn)
+        return
+      }
       if (conn.metadata?.tipo !== 'camara') return // Comprobar el tipo de conexión
 
       // Esperar a que la conexión esté abierta
@@ -144,7 +151,7 @@ export default function Realizador() {
 
     // Cuando el usuario salga de la página, cierra la sala
     return () => peer.destroy()
-  }, [])
+  }, [emisora])
 
   // Dibujar el QR cuando ya tenemos sala
   useEffect(() => {
