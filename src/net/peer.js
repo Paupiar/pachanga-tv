@@ -5,16 +5,22 @@
 import { Peer } from 'peerjs'
 
 // Servidores ICE. STUN sirve para descubrir la IP pública de cada dispositivo.
-// Más adelante (tarjeta «Servidor TURN de respaldo») se añade aquí un TURN
-// leído de variables de entorno: VITE_TURN_URL, VITE_TURN_USER, VITE_TURN_PASS.
+// TURN hace de intermediario cuando la red bloquea la conexión directa (wifi de
+// pabellón, eduroam, algunas operadoras). VITE_TURN_URL admite varias URL
+// separadas por comas (p. ej. UDP, TCP y TLS por el puerto 443).
 const iceServers = [{ urls: 'stun:stun.l.google.com:19302' }]
-if (import.meta.env.VITE_TURN_URL) {
+const urlsTurn = (import.meta.env.VITE_TURN_URL ?? '').split(',').map((u) => u.trim()).filter(Boolean)
+if (urlsTurn.length > 0) {
   iceServers.push({
-    urls: import.meta.env.VITE_TURN_URL,
+    urls: urlsTurn,
     username: import.meta.env.VITE_TURN_USER,
     credential: import.meta.env.VITE_TURN_PASS,
   })
 }
+
+// Para probar el TURN sin una red restrictiva: añadiendo ?relay=1 a la URL se
+// prohíbe la conexión directa. Si aun así se ve el vídeo, el TURN funciona.
+const forzarRelay = new URLSearchParams(window.location.search).get('relay') === '1'
 
 // Prefijo para que los ID de sala sean reconocibles (pachanga-ab12cd).
 const PREFIJO = 'pachanga-'
@@ -28,7 +34,9 @@ function idAleatorio() {
  * corto); si no, PeerJS asigna uno (cámaras y espectadores).
  */
 export function crearPeer(id) {
-  return new Peer(id, { config: { iceServers } })
+  return new Peer(id, {
+    config: { iceServers, iceTransportPolicy: forzarRelay ? 'relay' : 'all' },
+  })
 }
 
 // Guarda un id en la pestaña para conservarlo al recargar la página.
