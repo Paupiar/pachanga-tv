@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { crearSala, urlCamara, urlEspectador, explicarError } from '../net/peer.js'
-import { Emisora } from '../net/emisora.js'
+import { Emisora, MAX_ESPECTADORES } from '../net/emisora.js'
 import { Compositor } from '../realizacion/compositor.js'
 
 
@@ -32,7 +32,8 @@ export default function Realizador() {
   const canvasRef = useRef(null)
 
   const compositorRef = useRef(null)
-  const [emisora] = useState(() => new Emisora()) // Reparte la salida entre los espectadores
+  const [espectadores, setEspectadores] = useState(0) // Cuántos están viendo la emisión
+  const [emisora] = useState(() => new Emisora({ alCambiar: setEspectadores })) // Reparte la salida entre los espectadores
   const datosRef = useRef(new Map()) // Asocia cada id de cámara con su canal de datos
   const contadorRef = useRef(0) // Contador para ir nombrando las cámaras que llegan
   const activaRef = useRef(null) // Guarda el id de la cámara en directo actual
@@ -216,6 +217,10 @@ export default function Realizador() {
               Copiar enlace de cámara
             </button>
             <h2>Espectadores</h2>
+            <p className="contador-espectadores">
+              👀 {espectadores} {espectadores === 1 ? 'espectador' : 'espectadores'}
+              <span className="pequeno"> (máx. {MAX_ESPECTADORES})</span>
+            </p>
             <button className="boton boton-secundario" onClick={() => navigator.clipboard.writeText(urlEspectador(sala))}>
               Copiar enlace para la familia
             </button>

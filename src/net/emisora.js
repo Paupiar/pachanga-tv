@@ -4,8 +4,14 @@
 // llamada PeerJS que lleva la salida (vídeo del canvas + audio mezclado).
 // ────────────────────────────────────────────────────────────────────────────
 
+// El portátil envía un vídeo a cada espectador, así que la subida y la CPU
+// crecen con cada uno. Se puede cambiar con VITE_MAX_ESPECTADORES.
+export const MAX_ESPECTADORES = Number(import.meta.env.VITE_MAX_ESPECTADORES) || 5
+
 export class Emisora {
-  constructor() {
+  constructor({ maximo = MAX_ESPECTADORES, alCambiar } = {}) {
+    this.maximo = maximo
+    this.alCambiar = alCambiar // Función que recibe el número de espectadores
     this.salida = null // MediaStream que se emite
     this.espectadores = new Map() // id del peer -> { conn, call }
   }
@@ -24,7 +30,12 @@ export class Emisora {
   atender(peer, conn) {
     conn.on('data', (msg) => {
       if (msg?.tipo !== 'quiero-ver') return
+      if (!this.espectadores.has(conn.peer) && this.espectadores.size >= this.maximo) {
+        conn.send({ tipo: 'sala-llena', maximo: this.maximo })
+        return
+      }
       this.espectadores.set(conn.peer, { peer, conn, call: null })
+      this.alCambiar?.(this.espectadores.size)
       this.llamar(conn.peer)
     })
     conn.on('close', () => this.quitar(conn))
@@ -65,5 +76,6 @@ export class Emisora {
     if (espectador?.conn !== conn) return
     this.espectadores.delete(conn.peer)
     espectador.call?.close()
+    this.alCambiar?.(this.espectadores.size)
   }
 }
