@@ -18,6 +18,7 @@ export default function Camara() {
   const [fallo, setFallo] = useState('') // Problema con la cámara del móvil
   const [enDirecto, setEnDirecto] = useState(false)
   const [trasera, setTrasera] = useState(true)
+  const [cambiando, setCambiando] = useState(false)
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
@@ -39,6 +40,20 @@ export default function Camara() {
   }
 
   const vigilar = useEffectEvent(vigilarPistas)
+
+  // Solo la cámara, sin tocar el micro. Con `exact` el navegador no puede
+  // devolver la misma cámara; si el equipo no distingue (portátil), sin `exact`.
+  async function abrirVideo(usarTrasera) {
+    const lado = usarTrasera ? 'environment' : 'user'
+    const pedir = (facingMode) => navigator.mediaDevices.getUserMedia({
+      video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+    })
+    const stream = await pedir({ exact: lado }).catch((err) => {
+      if (err.name !== 'OverconstrainedError') throw err
+      return pedir(lado)
+    })
+    return stream.getVideoTracks()[0]
+  }
 
   useEffect(() => {
     if (!empezado || !sala) return
@@ -96,15 +111,17 @@ export default function Camara() {
 
   // Cambia las pistas que se están enviando sin cortar la llamada (replaceTrack)
   async function sustituirPistas(nuevas) {
-    const stream = streamRef.current
+    const actuales = streamRef.current.getTracks()
     const emisores = callRef.current?.peerConnection?.getSenders() ?? []
     for (const pista of nuevas) {
-      const vieja = stream.getTracks().find((t) => t.kind === pista.kind)
       // Un sender conserva su pista aunque haya terminado, así se le reconoce
       await emisores.find((s) => s.track?.kind === pista.kind)?.replaceTrack(pista)
-      if (vieja) { vieja.stop(); stream.removeTrack(vieja) }
-      stream.addTrack(pista)
     }
+    const tipos = nuevas.map((t) => t.kind)
+    actuales.filter((t) => tipos.includes(t.kind)).forEach((t) => t.stop())
+    // Un MediaStream nuevo: Safari no refresca la vista previa si es el mismo objeto
+    const stream = new MediaStream([...actuales.filter((t) => !tipos.includes(t.kind)), ...nuevas])
+    streamRef.current = stream
     videoRef.current.srcObject = stream
     vigilarPistas(stream)
     setFallo('')
@@ -141,18 +158,30 @@ export default function Camara() {
     return () => document.removeEventListener('visibilitychange', alVolver)
   }, [empezado])
 
+  // iOS solo deja usar una cámara a la vez (y muchos Android también): hay que
+  // cerrar la actual antes de pedir la otra.
   async function cambiarCamara() {
-    const nueva = !trasera
+    if (recuperandoRef.current || !streamRef.current) return
+    recuperandoRef.current = true // Que la recuperación no reabra la cámara vieja
+    setCambiando(true)
+    const nueva = !traseraRef.current
     try {
-      const nuevoStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: nueva ? 'environment' : 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-      })
-      await sustituirPistas(nuevoStream.getVideoTracks())
-      traseraRef.current = nueva
-      setTrasera(nueva)
+      streamRef.current.getVideoTracks().forEach((t) => { t.onended = null; t.stop() })
+      try {
+        await sustituirPistas([await abrirVideo(nueva)])
+        traseraRef.current = nueva
+        setTrasera(nueva)
+      } catch (err) {
+        console.error(err)
+        await sustituirPistas([await abrirVideo(!nueva)]) // Volver a la que había
+        setFallo('⚠ No se ha podido cambiar de cámara')
+      }
     } catch (err) {
       console.error(err)
-      setFallo('⚠ No se ha podido cambiar de cámara')
+      setFallo('⚠ La cámara se ha parado. Pulsa 🔄 o recarga')
+    } finally {
+      recuperandoRef.current = false
+      setCambiando(false)
     }
   }
 
@@ -194,7 +223,7 @@ export default function Camara() {
         {fase === 'perdido' && (
           <button className="boton" onClick={() => enlaceRef.current?.reintentar()}>Reintentar</button>
         )}
-        <button className="boton" onClick={cambiarCamara} disabled={!conectado}>
+        <button className="boton" onClick={cambiarCamara} disabled={cambiando}>
           🔄 {trasera ? 'Delantera' : 'Trasera'}
         </button>
       </div>
