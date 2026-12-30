@@ -306,3 +306,8 @@ code {
   text-align: center;
   background: var(--fondo);
 }
+
+.contador-espectadores {
+  margin: 0;
+  font-weight: 700;
+}

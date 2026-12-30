@@ -24,6 +24,11 @@ export default function Espectador() {
         setEstado('El partido empezará pronto')
         datos.send({ tipo: 'quiero-ver' })
       })
+      datos.on('data', (msg) => {
+        if (msg?.tipo === 'sala-llena') {
+          setEstado(`Sala llena: ya hay ${msg.maximo} personas viendo el partido`)
+        }
+      })
       datos.on('close', () => {
         setStream(null)
         setEstado('La emisión ha terminado')
