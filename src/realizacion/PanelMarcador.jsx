@@ -1,6 +1,6 @@
 import { EQUIPOS, ganadorPartido, ganadorSet, numeroDeSet } from './marcador.js'
 
-export default function PanelMarcador({ marcador, enviar, equipos = EQUIPOS }) {
+export default function PanelMarcador({ marcador, enviar, equipos = EQUIPOS, alMostrarEstadisticas }) {
   const set = ganadorSet(marcador)
   const partido = ganadorPartido(marcador)
 
@@ -21,6 +21,10 @@ export default function PanelMarcador({ marcador, enviar, equipos = EQUIPOS }) {
       })}
       {set && <p className="aviso-set" role="status">Set para {equipos[set].nombre}. ¿Lo cierras?</p>}
       {partido && <p className="aviso-set" role="status">Partido para {equipos[partido].nombre}</p>}
+      {marcador.racha.puntos >= 3 && (
+        <p className="pequeno racha">🔥 {marcador.racha.puntos} puntos seguidos de {equipos[marcador.racha.equipo].nombre}</p>
+      )}
+      <button className="boton boton-secundario" onClick={alMostrarEstadisticas}>📊 Mostrar estadísticas (5 s)</button>
       <div className="fila-botones">
         <button className="boton" onClick={() => enviar({ tipo: 'cerrar-set' })} disabled={!set}>Cerrar set</button>
         <button

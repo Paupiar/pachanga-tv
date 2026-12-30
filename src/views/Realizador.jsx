@@ -5,6 +5,7 @@ import { MAX_ESPECTADORES } from '../net/emisora.js'
 import { useSala } from '../net/useSala.js'
 import { Compositor } from '../realizacion/compositor.js'
 import { crearPintorMarcador } from '../realizacion/marcador.js'
+import { ESTADISTICAS_MS, pintarEstadisticas } from '../realizacion/estadisticas.js'
 import { useMarcador } from '../realizacion/useMarcador.js'
 import PanelMarcador from '../realizacion/PanelMarcador.jsx'
 
@@ -98,6 +99,21 @@ export default function Realizador() {
     compositorRef.current?.setCapa('marcador', (ctx, w, _h, ahora) => pintarMarcador(ctx, w, ahora, marcador))
   }, [marcador, pintarMarcador])
 
+  // Resumen del partido durante 5 s en la emisión (null = oculto)
+  const [estadisticasDesde, setEstadisticasDesde] = useState(null)
+  useEffect(() => {
+    if (estadisticasDesde === null) return
+    const compositor = compositorRef.current
+    compositor?.setCapa('estadisticas', (ctx, w, h, ahora) => (
+      pintarEstadisticas(ctx, w, h, ahora - estadisticasDesde, marcador)
+    ))
+    const fin = setTimeout(() => setEstadisticasDesde(null), estadisticasDesde + ESTADISTICAS_MS - performance.now())
+    return () => {
+      clearTimeout(fin)
+      compositor?.setCapa('estadisticas', null)
+    }
+  }, [estadisticasDesde, marcador])
+
   // Dibujar el QR cuando ya tenemos sala
   useEffect(() => {
     // Si tenemos una sala y un canvas
@@ -149,7 +165,11 @@ export default function Realizador() {
       </section>
 
       <aside className="lateral">
-        <PanelMarcador marcador={marcador} enviar={enviarMarcador} />
+        <PanelMarcador
+          marcador={marcador}
+          enviar={enviarMarcador}
+          alMostrarEstadisticas={() => setEstadisticasDesde(performance.now())}
+        />
         <h2>Unir cámaras</h2>
         <canvas ref={qrRef} className="qr" />
         {sala && (

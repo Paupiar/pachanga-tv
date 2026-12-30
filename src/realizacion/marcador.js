@@ -13,6 +13,8 @@ export const EQUIPOS = {
 export const marcadorInicial = {
   local: { puntos: 0, sets: 0 },
   visitante: { puntos: 0, sets: 0 },
+  historial: [], // Sets terminados: [{ local: 25, visitante: 23 }]
+  racha: { equipo: null, puntos: 0 }, // Puntos seguidos del mismo equipo
 }
 
 const SETS_PARA_GANAR = 3
@@ -45,9 +47,20 @@ export function marcadorReducer(m, accion) {
   switch (accion.tipo) {
     case 'suma':
       if (ganadorPartido(m)) return m
-      return { ...m, [equipo]: { ...m[equipo], puntos: m[equipo].puntos + 1 } }
+      return {
+        ...m,
+        [equipo]: { ...m[equipo], puntos: m[equipo].puntos + 1 },
+        racha: { equipo, puntos: m.racha.equipo === equipo ? m.racha.puntos + 1 : 1 },
+      }
+    // Restar corrige un error, así que también descuenta de la racha
     case 'resta':
-      return { ...m, [equipo]: { ...m[equipo], puntos: Math.max(0, m[equipo].puntos - 1) } }
+      return {
+        ...m,
+        [equipo]: { ...m[equipo], puntos: Math.max(0, m[equipo].puntos - 1) },
+        racha: m.racha.equipo === equipo
+          ? { equipo, puntos: Math.max(0, m.racha.puntos - 1) }
+          : m.racha,
+      }
     case 'cerrar-set': {
       const ganador = ganadorSet(m)
       if (!ganador) return m
@@ -56,6 +69,8 @@ export function marcadorReducer(m, accion) {
         ...m,
         local: { puntos: 0, sets: sets('local') },
         visitante: { puntos: 0, sets: sets('visitante') },
+        historial: [...m.historial, { local: m.local.puntos, visitante: m.visitante.puntos }],
+        racha: marcadorInicial.racha,
       }
     }
     case 'reiniciar':
