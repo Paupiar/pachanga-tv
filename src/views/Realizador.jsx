@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { urlCamara, urlEspectador } from '../net/peer.js'
 import { MAX_ESPECTADORES } from '../net/emisora.js'
 import { useSala } from '../net/useSala.js'
 import { Compositor } from '../realizacion/compositor.js'
+import { crearPintorMarcador } from '../realizacion/marcador.js'
+import { useMarcador } from '../realizacion/useMarcador.js'
+import PanelMarcador from '../realizacion/PanelMarcador.jsx'
 
 
 // La función que sirve para mostrar el video en directo dentro de las miniaturas de las cámaras
@@ -44,6 +47,8 @@ export default function Realizador() {
   const canvasRef = useRef(null)
 
   const compositorRef = useRef(null)
+  const [marcador, enviarMarcador] = useMarcador()
+  const [pintarMarcador] = useState(crearPintorMarcador)
 
   // Obtener el objeto de la cámara activa
   const camaraActiva = camaras.find((c) => c.id === enDirectoId)
@@ -87,6 +92,11 @@ export default function Realizador() {
     // Si el compositor existe, actualizamos el estado
     compositorRef.current?.setEstado({ camaraActivaId: enDirectoId })
   }, [enDirectoId]) // Se ejecuta cada vez que cambia enDirectoId
+
+  // Pintar el marcador sobre el vídeo
+  useEffect(() => {
+    compositorRef.current?.setCapa('marcador', (ctx, w, _h, ahora) => pintarMarcador(ctx, w, ahora, marcador))
+  }, [marcador, pintarMarcador])
 
   // Dibujar el QR cuando ya tenemos sala
   useEffect(() => {
@@ -139,6 +149,7 @@ export default function Realizador() {
       </section>
 
       <aside className="lateral">
+        <PanelMarcador marcador={marcador} enviar={enviarMarcador} />
         <h2>Unir cámaras</h2>
         <canvas ref={qrRef} className="qr" />
         {sala && (
