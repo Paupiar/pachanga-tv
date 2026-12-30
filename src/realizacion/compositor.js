@@ -1,3 +1,7 @@
+import { pintarCortinilla, pintarRotuloRepeticion } from './rotulos.js'
+
+const CORTINILLA_MS = 900
+
 // El fuente de letras que se usará en nuestro canvas
 const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
@@ -32,6 +36,8 @@ export class Compositor {
     this.estado = { camaraActivaId: null } // Estado actual del compositor
 
     this.transicion = null
+    this.repeticion = null // { pintar, camara, alAcabar } mientras se emite una repetición
+    this.cortinilla = null // { inicio, alTapar }
     this.raf = null
     this.capas = new Map() // nombre -> función que pinta encima del vídeo (marcador, rótulos…)
 
@@ -127,6 +133,8 @@ export class Compositor {
     this.fuentes.clear()
     this.contenedor.remove()
     this.transicion = null
+    this.repeticion = null
+    this.cortinilla = null
   }
 
   // Devuelve los id de todas las cámaras guardadas
@@ -192,8 +200,48 @@ export class Compositor {
       nuevo.camaraActivaId !== this.estado.camaraActivaId
 
     // Hacemos la transición
-    if (cambiaCamara) this.dispararTransicion()
+    // (durante una repetición no: el plano nuevo se verá al volver al directo)
+    if (cambiaCamara && !this.repeticion) this.dispararTransicion()
     this.estado = nuevo
+  }
+
+  // Emite una repetición en lugar del directo, con cortinilla y rótulo.
+  //   pintar(ctx, w, h, ahora) → pinta el fotograma que toque y devuelve false
+  //     cuando ha terminado (se le sigue llamando hasta que la cortinilla tapa)
+  //   camara   → nombre que sale en el rótulo, p. ej. «Cam 2»
+  //   alAcabar → se llama al volver al directo
+  iniciarRepeticion({ pintar, camara = '', alAcabar }) {
+    this.lanzarCortinilla(() => {
+      const anterior = this.repeticion
+      this.repeticion = { pintar, camara, alAcabar, terminando: false }
+      anterior?.alAcabar?.()
+    })
+  }
+
+  // Vuelve al directo (sola al acabar, o con el botón «Volver al directo»)
+  terminarRepeticion() {
+    this.resolverCortinilla() // Por si se pulsa mientras está entrando
+    if (!this.repeticion || this.repeticion.terminando) return
+    this.repeticion.terminando = true
+    this.lanzarCortinilla(() => {
+      const { alAcabar } = this.repeticion
+      this.repeticion = null
+      alAcabar?.()
+    })
+  }
+
+  // `alTapar` se ejecuta cuando la cortinilla cubre toda la imagen
+  lanzarCortinilla(alTapar) {
+    this.resolverCortinilla()
+    this.cortinilla = { inicio: performance.now(), alTapar }
+  }
+
+  // Ejecuta el cambio pendiente de la cortinilla, una sola vez
+  resolverCortinilla() {
+    const alTapar = this.cortinilla?.alTapar
+    if (!alTapar) return
+    this.cortinilla.alTapar = null
+    alTapar()
   }
 
   // Congela el fotograma actual para fundirlo suavemente con el plano nuevo
@@ -261,7 +309,10 @@ export class Compositor {
     // Comprobar si está listo (existe + ya tiene cargado el fotograma actual + no está vacío)
     const listo = video && video.readyState >= 2 && video.videoWidth > 0
     
-    if (listo) dibujarCubrir(ctx, video, w, h) // Si está listo, dibuja el vídeo
+    if (this.repeticion) {
+      const sigue = this.repeticion.pintar(ctx, w, h, ahora)
+      if (sigue === false) this.terminarRepeticion()
+    } else if (listo) dibujarCubrir(ctx, video, w, h) // Si está listo, dibuja el vídeo
     else this.dibujarFondo(ctx, w, h) // Si no, dibuja el fondo de espera
 
     // Comprobamos si hay una transición
@@ -287,6 +338,14 @@ export class Compositor {
 
     // Capas: van después de la transición para que no se fundan con el plano
     for (const pintar of this.capas.values()) pintar(ctx, w, h, ahora)
+    if (this.repeticion) pintarRotuloRepeticion(ctx, w, h, ahora, this.repeticion.camara)
+
+    if (this.cortinilla) {
+      const progreso = (ahora - this.cortinilla.inicio) / CORTINILLA_MS
+      if (progreso >= 0.5) this.resolverCortinilla()
+      if (progreso >= 1) this.cortinilla = null
+      else pintarCortinilla(ctx, w, h, progreso)
+    }
 
     // Marca de agua
     const s = w / 1280
