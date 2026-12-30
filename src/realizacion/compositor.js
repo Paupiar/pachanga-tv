@@ -6,7 +6,7 @@ const CORTINILLA_MS = 900
 const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
 // La función para dibujar el video dentro de canvas
-function dibujarCubrir(ctx, fuente, w, h) {
+export function dibujarCubrir(ctx, fuente, w, h) {
   // El ancho y el alto del lienzo
   const sw = fuente.videoWidth || fuente.width
   const sh = fuente.videoHeight || fuente.height
@@ -220,8 +220,11 @@ export class Compositor {
 
   // Vuelve al directo (sola al acabar, o con el botón «Volver al directo»)
   terminarRepeticion() {
+    // Ya está volviendo. Sin esto, la segunda llamada (dibujar la repite en cada
+    // fotograma) resolvería la cortinilla de salida antes de que tape la imagen
+    if (this.repeticion?.terminando) return
     this.resolverCortinilla() // Por si se pulsa mientras está entrando
-    if (!this.repeticion || this.repeticion.terminando) return
+    if (!this.repeticion) return
     this.repeticion.terminando = true
     this.lanzarCortinilla(() => {
       const { alAcabar } = this.repeticion
