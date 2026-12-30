@@ -7,6 +7,7 @@ import { Compositor } from '../realizacion/compositor.js'
 import { crearPintorMarcador } from '../realizacion/marcador.js'
 import { ESTADISTICAS_MS, pintarEstadisticas } from '../realizacion/estadisticas.js'
 import { useMarcador } from '../realizacion/useMarcador.js'
+import { useRepeticion } from '../replay/useRepeticion.js'
 import PanelMarcador from '../realizacion/PanelMarcador.jsx'
 
 
@@ -50,6 +51,7 @@ export default function Realizador() {
   const compositorRef = useRef(null)
   const [marcador, enviarMarcador] = useMarcador()
   const [pintarMarcador] = useState(crearPintorMarcador)
+  const { repetir, volver, repitiendo, aviso } = useRepeticion(compositorRef, camaras)
 
   // Obtener el objeto de la cámara activa
   const camaraActiva = camaras.find((c) => c.id === enDirectoId)
@@ -138,6 +140,16 @@ export default function Realizador() {
           height={720}
           className="monitor-video monitor-canvas"
         />
+        <div className="repeticion">
+          {repitiendo ? (
+            <button className="boton boton-grande" onClick={volver}>■ Volver al directo</button>
+          ) : (
+            <button className="boton boton-grande" onClick={() => repetir(camaraActiva)} disabled={!camaraActiva}>
+              ⟲ REPETICIÓN
+            </button>
+          )}
+          {aviso && <span className="pequeno" role="status">{aviso}</span>}
+        </div>
       </section>
 
       <section className="camaras">
@@ -153,6 +165,11 @@ export default function Realizador() {
                 <VideoStream stream={c.stream} />
                 <span>{c.nombre}{c.conectada ? '' : ' · Reconectando…'}</span>
               </button>
+              {c.conectada && (
+                <button className="boton boton-secundario boton-repetir" onClick={() => repetir(c)} disabled={repitiendo}>
+                  ⟲ Repetir {c.nombre}
+                </button>
+              )}
               {c.conectada && <Calidad datos={calidad.camaras[c.id]} />}
               {!c.conectada && (
                 <button className="miniatura-quitar" onClick={() => quitarCamara(c.id)} aria-label={`Quitar ${c.nombre}`}>
