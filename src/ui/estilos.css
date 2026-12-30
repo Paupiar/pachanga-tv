@@ -311,3 +311,28 @@ code {
   margin: 0;
   font-weight: 700;
 }
+
+/* Cámara caída: miniatura en gris hasta que vuelva */
+.miniatura-caja {
+  position: relative;
+}
+
+.miniatura.caida {
+  cursor: default;
+}
+
+.miniatura.caida video {
+  filter: grayscale(1) brightness(.4);
+}
+
+.miniatura-quitar {
+  position: absolute;
+  right: .4rem;
+  top: .4rem;
+  border: 0;
+  border-radius: 4px;
+  padding: .2rem .5rem;
+  background: rgba(0, 0, 0, .6);
+  color: white;
+  cursor: pointer;
+}

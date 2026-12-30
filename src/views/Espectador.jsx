@@ -4,7 +4,7 @@
 // ────────────────────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import { crearPeer, explicarError } from '../net/peer.js'
+import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
 
 export default function Espectador() {
   const [params] = useSearchParams()
@@ -12,37 +12,40 @@ export default function Espectador() {
 
   const [stream, setStream] = useState(null)
   const [estado, setEstado] = useState('Conectando…')
+  const [puedeReintentar, setPuedeReintentar] = useState(false)
   const videoRef = useRef(null)
+  const enlaceRef = useRef(null)
 
   useEffect(() => {
     if (!sala) return
-    const peer = crearPeer()
-
-    peer.on('open', () => {
-      const datos = peer.connect(sala, { metadata: { tipo: 'espectador' } })
-      datos.on('open', () => {
-        setEstado('El partido empezará pronto')
-        datos.send({ tipo: 'quiero-ver' })
-      })
-      datos.on('data', (msg) => {
+    const enlace = crearEnlace({
+      sala,
+      metadata: { tipo: 'espectador' },
+      alAbrir: (_peer, datos) => datos.send({ tipo: 'quiero-ver' }),
+      alMensaje: (msg) => {
         if (msg?.tipo === 'sala-llena') {
           setEstado(`Sala llena: ya hay ${msg.maximo} personas viendo el partido`)
+          setPuedeReintentar(true)
         }
-      })
-      datos.on('close', () => {
-        setStream(null)
-        setEstado('La emisión ha terminado')
-      })
+      },
+      alLlamada: (call) => {
+        if (call.metadata?.tipo !== 'emision') return
+        call.answer() // Solo recibimos: contestamos sin enviar nada
+        call.on('stream', setStream)
+      },
+      alEstado: ({ fase, intento, motivo }) => {
+        if (fase !== 'conectado') setStream(null)
+        setPuedeReintentar(fase === 'perdido')
+        setEstado({
+          conectando: 'Conectando…',
+          conectado: 'El partido empezará pronto',
+          reconectando: `Reconectando… (${intento}/${MAX_INTENTOS})`,
+          perdido: motivo,
+        }[fase])
+      },
     })
-
-    peer.on('call', (call) => {
-      if (call.metadata?.tipo !== 'emision') return
-      call.answer() // Solo recibimos: contestamos sin enviar nada
-      call.on('stream', setStream)
-    })
-
-    peer.on('error', (err) => setEstado(explicarError(err)))
-    return () => peer.destroy()
+    enlaceRef.current = enlace
+    return () => enlace.cerrar()
   }, [sala])
 
   useEffect(() => {
@@ -69,6 +72,9 @@ export default function Espectador() {
         <div className="espectador-espera">
           <h1>📺 Pachanga TV</h1>
           <p>{estado}</p>
+          {puedeReintentar && (
+            <button className="boton" onClick={() => enlaceRef.current?.reintentar()}>Reintentar</button>
+          )}
         </div>
       )}
     </main>

@@ -4,7 +4,8 @@
 // ────────────────────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import { crearPeer, explicarError } from '../net/peer.js'
+import { idDeCamara } from '../net/peer.js'
+import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
 
 export default function Camara() {
   const [params] = useSearchParams()
@@ -12,13 +13,14 @@ export default function Camara() {
 
   const [empezado, setEmpezado] = useState(false)
   const [estado, setEstado] = useState('Pulsa «Empezar» para conectar')
-  const [conectado, setConectado] = useState(false)
+  const [fase, setFase] = useState('conectando') // Fases de net/enlace.js
+  const conectado = fase === 'conectado'
   const [enDirecto, setEnDirecto] = useState(false)
   const [trasera, setTrasera] = useState(true)
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
-  const peerRef = useRef(null)
+  const enlaceRef = useRef(null)
   const callRef = useRef(null)
 
   // Pedir cámara + micro con la cámara elegida
@@ -45,34 +47,29 @@ export default function Camara() {
         streamRef.current = stream
         videoRef.current.srcObject = stream
 
-        setEstado('Conectando con el realizador…')
-        const peer = crearPeer()
-        peerRef.current = peer
-
-        peer.on('open', () => {
-          // 1. Llamada de vídeo: le mandamos nuestra cámara al realizador
-          const call = peer.call(sala, stream, { metadata: { tipo: 'camara' } })
-          callRef.current = call
-          call.on('close', () => {
-            setConectado(false)
-            setEnDirecto(false)
-            setEstado('Se ha cortado la conexión con el realizador')
-          })
-          call.on('error', (err) => setEstado(explicarError(err)))
-
-          // 2. Canal de datos: el realizador nos avisa si estamos en directo
-          const datos = peer.connect(sala, { metadata: { tipo: 'camara' } })
-          datos.on('open', () => {
-            setConectado(true)
-            setEstado('Conectado')
-          })
-          datos.on('data', (msg) => {
+        const metadata = { tipo: 'camara', idCamara: idDeCamara() }
+        enlaceRef.current = crearEnlace({
+          sala,
+          metadata,
+          // En cada conexión (y reconexión) le mandamos nuestra cámara al realizador
+          alAbrir: (peer) => {
+            callRef.current = peer.call(sala, streamRef.current, { metadata })
+          },
+          // El realizador nos avisa si estamos en directo
+          alMensaje: (msg) => {
             if (msg?.tipo === 'en-directo') setEnDirecto(Boolean(msg.valor))
-          })
-          datos.on('close', () => setConectado(false))
+          },
+          alEstado: ({ fase: nueva, intento, motivo }) => {
+            setFase(nueva)
+            if (nueva !== 'conectado') setEnDirecto(false)
+            setEstado({
+              conectando: 'Conectando…',
+              conectado: 'Conectado',
+              reconectando: `Reconectando… (${intento}/${MAX_INTENTOS})`,
+              perdido: motivo,
+            }[nueva])
+          },
         })
-
-        peer.on('error', (err) => setEstado(explicarError(err)))
       } catch (err) {
         console.error(err)
         setEstado(
@@ -87,7 +84,7 @@ export default function Camara() {
     return () => {
       cancelado = true
       streamRef.current?.getTracks().forEach((t) => t.stop())
-      peerRef.current?.destroy()
+      enlaceRef.current?.cerrar()
     }
   }, [empezado, sala])
 
@@ -151,6 +148,9 @@ export default function Camara() {
         <span className={`insignia ${enDirecto ? 'directo' : conectado ? 'online' : 'offline'}`}>
           {enDirecto ? '● EN DIRECTO' : estado}
         </span>
+        {fase === 'perdido' && (
+          <button className="boton" onClick={() => enlaceRef.current?.reintentar()}>Reintentar</button>
+        )}
         <button className="boton" onClick={cambiarCamara} disabled={!conectado}>
           🔄 {trasera ? 'Delantera' : 'Trasera'}
         </button>
