@@ -2,7 +2,7 @@
 // Captura la cámara (trasera por defecto) y el micro, y los envía al
 // realizador con PeerJS. Recibe por un canal de datos el aviso «EN DIRECTO».
 // ────────────────────────────────────────────────────────────────────────────
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { idDeCamara } from '../net/peer.js'
 import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
@@ -15,6 +15,7 @@ export default function Camara() {
   const [estado, setEstado] = useState('Pulsa «Empezar» para conectar')
   const [fase, setFase] = useState('conectando') // Fases de net/enlace.js
   const conectado = fase === 'conectado'
+  const [fallo, setFallo] = useState('') // Problema con la cámara del móvil
   const [enDirecto, setEnDirecto] = useState(false)
   const [trasera, setTrasera] = useState(true)
 
@@ -22,6 +23,8 @@ export default function Camara() {
   const streamRef = useRef(null)
   const enlaceRef = useRef(null)
   const callRef = useRef(null)
+  const traseraRef = useRef(true) // Igual que `trasera`, para leerla desde los eventos
+  const recuperandoRef = useRef(false)
 
   // Pedir cámara + micro con la cámara elegida
   async function abrirCamara(usarTrasera) {
@@ -35,6 +38,8 @@ export default function Camara() {
     })
   }
 
+  const vigilar = useEffectEvent(vigilarPistas)
+
   useEffect(() => {
     if (!empezado || !sala) return
     let cancelado = false
@@ -46,6 +51,7 @@ export default function Camara() {
         if (cancelado) { stream.getTracks().forEach((t) => t.stop()); return }
         streamRef.current = stream
         videoRef.current.srcObject = stream
+        vigilar(stream)
 
         const metadata = { tipo: 'camara', idCamara: idDeCamara() }
         enlaceRef.current = crearEnlace({
@@ -88,28 +94,65 @@ export default function Camara() {
     }
   }, [empezado, sala])
 
-  // Cambiar entre cámara trasera y delantera sin cortar la llamada:
-  // se sustituye la pista de vídeo que se está enviando (replaceTrack).
+  // Cambia las pistas que se están enviando sin cortar la llamada (replaceTrack)
+  async function sustituirPistas(nuevas) {
+    const stream = streamRef.current
+    const emisores = callRef.current?.peerConnection?.getSenders() ?? []
+    for (const pista of nuevas) {
+      const vieja = stream.getTracks().find((t) => t.kind === pista.kind)
+      // Un sender conserva su pista aunque haya terminado, así se le reconoce
+      await emisores.find((s) => s.track?.kind === pista.kind)?.replaceTrack(pista)
+      if (vieja) { vieja.stop(); stream.removeTrack(vieja) }
+      stream.addTrack(pista)
+    }
+    videoRef.current.srcObject = stream
+    vigilarPistas(stream)
+    setFallo('')
+  }
+
+  // El móvil puede cortar la cámara o el micro por su cuenta (pantalla
+  // bloqueada, una llamada…). La conexión sigue viva pero la imagen se congela,
+  // así que se vuelven a abrir. 'ended' no salta cuando paramos nosotros la pista.
+  function vigilarPistas(stream) {
+    stream.getTracks().forEach((t) => { t.onended = recuperarCamara })
+  }
+
+  async function recuperarCamara() {
+    if (recuperandoRef.current || !streamRef.current || document.hidden) return
+    if (streamRef.current.getTracks().every((t) => t.readyState === 'live')) return
+    recuperandoRef.current = true
+    try {
+      const nuevo = await abrirCamara(traseraRef.current)
+      await sustituirPistas(nuevo.getTracks())
+    } catch (err) {
+      console.error(err)
+      setFallo('⚠ La cámara se ha parado. Pulsa 🔄 o recarga')
+    } finally {
+      recuperandoRef.current = false
+    }
+  }
+
+  // Al volver a la página (p. ej. tras desbloquear el móvil), comprobar la cámara
+  const recuperar = useEffectEvent(recuperarCamara)
+  useEffect(() => {
+    if (!empezado) return
+    const alVolver = () => recuperar()
+    document.addEventListener('visibilitychange', alVolver)
+    return () => document.removeEventListener('visibilitychange', alVolver)
+  }, [empezado])
+
   async function cambiarCamara() {
     const nueva = !trasera
     try {
       const nuevoStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: nueva ? 'environment' : 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
       })
-      const nuevaPista = nuevoStream.getVideoTracks()[0]
-      const sender = callRef.current?.peerConnection
-        ?.getSenders()
-        .find((s) => s.track?.kind === 'video')
-      await sender?.replaceTrack(nuevaPista)
-
-      const viejo = streamRef.current
-      viejo.getVideoTracks().forEach((t) => { t.stop(); viejo.removeTrack(t) })
-      viejo.addTrack(nuevaPista)
-      videoRef.current.srcObject = viejo
+      await sustituirPistas(nuevoStream.getVideoTracks())
+      traseraRef.current = nueva
       setTrasera(nueva)
     } catch (err) {
       console.error(err)
-      setEstado('No se ha podido cambiar de cámara')
+      setFallo('⚠ No se ha podido cambiar de cámara')
     }
   }
 
@@ -145,8 +188,8 @@ export default function Camara() {
     <main className="camara">
       <video ref={videoRef} className="camara-video" autoPlay playsInline muted />
       <div className="camara-barra">
-        <span className={`insignia ${enDirecto ? 'directo' : conectado ? 'online' : 'offline'}`}>
-          {enDirecto ? '● EN DIRECTO' : estado}
+        <span className={`insignia ${fallo ? 'error' : enDirecto ? 'directo' : conectado ? 'online' : 'offline'}`}>
+          {fallo || (enDirecto ? '● EN DIRECTO' : estado)}
         </span>
         {fase === 'perdido' && (
           <button className="boton" onClick={() => enlaceRef.current?.reintentar()}>Reintentar</button>
