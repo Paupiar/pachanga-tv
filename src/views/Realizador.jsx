@@ -9,6 +9,8 @@ import { ESTADISTICAS_MS, pintarEstadisticas } from '../realizacion/estadisticas
 import { useMarcador } from '../realizacion/useMarcador.js'
 import { useRepeticion } from '../replay/useRepeticion.js'
 import PanelMarcador from '../realizacion/PanelMarcador.jsx'
+import { useMezclador } from '../audio/useMezclador.js'
+import PanelAudio from '../audio/PanelAudio.jsx'
 
 
 // La función que sirve para mostrar el video en directo dentro de las miniaturas de las cámaras
@@ -45,6 +47,10 @@ export default function Realizador() {
     calidad,
   } = useSala()
 
+  // Sonido de la emisión. Va antes que el compositor: su efecto usa mezclador.stream
+  const audio = useMezclador(camaras, enDirectoId)
+  const { mezclador } = audio
+
   const qrRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -61,7 +67,11 @@ export default function Realizador() {
     const compositor = new Compositor(canvasRef.current, { fps: 30 })
     compositorRef.current = compositor
     compositor.iniciar()
-    emisora.setSalida(compositor.stream) // Lo que se ve en el canvas es lo que se emite
+    // Se emite lo que se ve en el canvas y lo que sale del mezclador
+    emisora.setSalida(new MediaStream([
+      ...(compositor.stream?.getVideoTracks() ?? []),
+      ...mezclador.stream.getAudioTracks(),
+    ]))
 
     // Cuando cierra o desmonta el componente
     return () => {
@@ -69,7 +79,7 @@ export default function Realizador() {
       // Borra la referencia de compositor
       if (compositorRef.current === compositor) compositorRef.current = null
     }
-  }, [emisora])
+  }, [emisora, mezclador])
 
   useEffect(() => {
     const compositor = compositorRef.current // Obtener el compositor
@@ -187,6 +197,7 @@ export default function Realizador() {
           enviar={enviarMarcador}
           alMostrarEstadisticas={() => setEstadisticasDesde(performance.now())}
         />
+        <PanelAudio audio={audio} camaras={camaras} />
         <h2>Unir cámaras</h2>
         <canvas ref={qrRef} className="qr" />
         {sala && (
