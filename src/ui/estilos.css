@@ -336,3 +336,28 @@ code {
   color: white;
   cursor: pointer;
 }
+
+/* Calidad de la conexión (getStats) */
+.calidad {
+  margin: .25rem 0 0;
+  font-size: .72rem;
+  line-height: 1.35;
+  color: var(--suave);
+}
+
+.semaforo {
+  display: inline-block;
+  width: .6rem;
+  height: .6rem;
+  margin-right: .35rem;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.semaforo.amarillo {
+  background: #ffb703;
+}
+
+.semaforo.rojo {
+  background: var(--directo);
+}
