@@ -1,7 +1,7 @@
 // ─── realizacion/estadisticas.js · Rol B (Realización) ──────────────────────
 // Banda inferior con los sets jugados y la racha, para los descansos.
 // ────────────────────────────────────────────────────────────────────────────
-import { EQUIPOS } from './marcador.js'
+import { EQUIPOS, nombreEquipo } from './marcador.js'
 
 const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 const FUNDIDO_MS = 300
@@ -9,7 +9,7 @@ const RACHA_MINIMA = 3
 
 export const ESTADISTICAS_MS = 5000
 
-export function pintarEstadisticas(ctx, w, h, transcurrido, marcador, equipos = EQUIPOS) {
+export function pintarEstadisticas(ctx, w, h, transcurrido, marcador, equipos = marcador.equipos ?? EQUIPOS) {
   const s = w / 1280
   const { historial, racha } = marcador
   const actual = { local: marcador.local.puntos, visitante: marcador.visitante.puntos, enJuego: true }
@@ -43,7 +43,7 @@ export function pintarEstadisticas(ctx, w, h, transcurrido, marcador, equipos = 
   for (const [equipo, fy] of Object.entries(filas)) {
     ctx.fillStyle = equipos[equipo].color
     ctx.fillRect(x, fy - 19 * s, 8 * s, 38 * s)
-    texto(equipos[equipo].nombre, x + 28 * s, fy, 26, 'white', 'left', 200 * s)
+    texto(nombreEquipo(equipos, equipo), x + 28 * s, fy, 26, 'white', 'left', 200 * s)
   }
 
   columnas.forEach((set, i) => {
@@ -59,7 +59,7 @@ export function pintarEstadisticas(ctx, w, h, transcurrido, marcador, equipos = 
   if (hayRacha) {
     const cx = x + ancho - 130 * s
     texto(`🔥 ${racha.puntos}`, cx, filas.local, 34, 'white', 'center')
-    texto(`seguidos de ${equipos[racha.equipo].nombre}`, cx, filas.visitante, 18, '#ffd166', 'center', 230 * s)
+    texto(`seguidos de ${nombreEquipo(equipos, racha.equipo)}`, cx, filas.visitante, 18, '#ffd166', 'center', 230 * s)
   }
   ctx.restore()
 }

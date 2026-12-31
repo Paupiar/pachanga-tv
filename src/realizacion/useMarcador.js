@@ -1,12 +1,23 @@
 import { useEffect, useReducer } from 'react'
-import { marcadorInicial, marcadorReducer } from './marcador.js'
+import { EQUIPOS, marcadorInicial, marcadorReducer } from './marcador.js'
 
 const CLAVE = 'pachanga-marcador'
 
-// Se guarda en la pestaña, como la sala: recargar no pierde el partido
+// Se guarda en la pestaña, como la sala: recargar no pierde el partido.
 function cargar() {
   try {
-    return { ...marcadorInicial, ...JSON.parse(sessionStorage.getItem(CLAVE)) }
+    const guardado = JSON.parse(sessionStorage.getItem(CLAVE))
+    if (!guardado) return marcadorInicial
+    return {
+      ...marcadorInicial,
+      ...guardado,
+      // Se mezclan los equipos por si el marcador guardado es de antes de que
+      // se pudieran editar los nombres y colores: así nunca falta un campo.
+      equipos: {
+        local: { ...EQUIPOS.local, ...guardado.equipos?.local },
+        visitante: { ...EQUIPOS.visitante, ...guardado.equipos?.visitante },
+      },
+    }
   } catch {
     return marcadorInicial
   }

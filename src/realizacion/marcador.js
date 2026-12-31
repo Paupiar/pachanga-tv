@@ -5,19 +5,28 @@
 const FUENTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 const ANIMACION_MS = 450
 
+// Equipos por defecto: nombre y color de cada lado. El realizador puede
+// cambiarlos desde el panel; estos valores se usan al arrancar por primera vez.
 export const EQUIPOS = {
-  local: { nombre: 'LOC', color: '#e85d04' },
-  visitante: { nombre: 'VIS', color: '#3a86ff' },
+  local: { nombre: 'LOCAL', color: '#e85d04' },
+  visitante: { nombre: 'VISITANTE', color: '#3a86ff' },
 }
 
 export const marcadorInicial = {
   local: { puntos: 0, sets: 0 },
   visitante: { puntos: 0, sets: 0 },
+  equipos: EQUIPOS, // Nombre y color de cada equipo (editables)
   historial: [], // Sets terminados: [{ local: 25, visitante: 23 }]
   racha: { equipo: null, puntos: 0 }, // Puntos seguidos del mismo equipo
 }
 
 const SETS_PARA_GANAR = 3
+
+/** Nombre visible de un equipo; si el campo está vacío, usa el de por defecto. */
+export function nombreEquipo(equipos, equipo) {
+  const nombre = (equipos?.[equipo]?.nombre ?? '').trim()
+  return nombre || (equipo === 'local' ? 'Local' : 'Visitante')
+}
 
 export function numeroDeSet({ local, visitante }) {
   return local.sets + visitante.sets + 1
@@ -73,8 +82,20 @@ export function marcadorReducer(m, accion) {
         racha: marcadorInicial.racha,
       }
     }
+    // Cambiar el nombre o el color de un equipo: no toca puntos, sets ni racha.
+    case 'equipo': {
+      const equipos = m.equipos ?? EQUIPOS
+      return {
+        ...m,
+        equipos: {
+          ...equipos,
+          [equipo]: { ...equipos[equipo], ...accion.cambios },
+        },
+      }
+    }
+    // Poner el partido a cero, pero conservar los nombres y colores elegidos.
     case 'reiniciar':
-      return marcadorInicial
+      return { ...marcadorInicial, equipos: m.equipos ?? EQUIPOS }
     default:
       return m
   }
@@ -95,12 +116,14 @@ export function crearPintorMarcador() {
     return Math.max(0, 1 - (ahora - cambios[clave].desde) / ANIMACION_MS)
   }
 
-  return function pintar(ctx, w, ahora, marcador, equipos = EQUIPOS) {
+  // `equipos` se toma del propio marcador para dibujar los nombres y colores
+  // que el realizador haya elegido.
+  return function pintar(ctx, w, ahora, marcador, equipos = marcador.equipos ?? EQUIPOS) {
     const s = w / 1280 // Escala, para que sirva con cualquier tamaño de canvas
     const x = 32 * s
     const y = 28 * s
     const alto = 44 * s
-    const colNombre = 118 * s
+    const colNombre = 170 * s // Más ancho para que quepan nombres largos
     const colSets = 40 * s
     const colPuntos = 62 * s
 
@@ -108,7 +131,8 @@ export function crearPintorMarcador() {
     ctx.textBaseline = 'middle'
     for (const [i, equipo] of ['local', 'visitante'].entries()) {
       const { puntos, sets } = marcador[equipo]
-      const { nombre, color } = equipos[equipo]
+      const { color } = equipos[equipo]
+      const nombre = nombreEquipo(equipos, equipo)
       const fila = y + i * (alto + 3 * s)
       const centro = fila + alto / 2 + s
 

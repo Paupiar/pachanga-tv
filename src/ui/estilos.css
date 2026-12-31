@@ -416,23 +416,73 @@ code {
   padding: .5rem .6rem;
 }
 
-.fila-marcador {
-  display: grid;
-  grid-template-columns: 1fr auto 2rem auto;
-  align-items: center;
-  gap: .4rem;
-  padding-left: .5rem;
-  border-left: 5px solid;
+/* Cada equipo: color y nombre editables arriba, puntos y sets abajo */
+.equipo-marcador {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  padding: .4rem .5rem;
+  border: 1px solid var(--borde);
+  border-left: 5px solid var(--borde);
+  border-radius: 8px;
 }
 
-.fila-marcador strong {
+.equipo-config {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.equipo-color {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--fondo);
+  cursor: pointer;
+}
+
+.equipo-nombre {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: .3rem .45rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-size: .85rem;
+}
+
+.equipo-color:focus-visible,
+.equipo-nombre:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.equipo-puntos {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.equipo-puntos strong {
+  min-width: 2rem;
   font-size: 1.3rem;
   text-align: center;
 }
 
-.fila-nombre {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.equipo-puntos .boton {
+  flex: 1;
+  padding: .35rem .5rem;
+}
+
+.equipo-puntos small {
+  color: var(--suave);
+  font-size: .75rem;
   white-space: nowrap;
 }
 
