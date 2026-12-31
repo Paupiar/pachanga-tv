@@ -61,6 +61,7 @@ export default function Espectador() {
         <h1>📺 Pachanga TV</h1>
         <p>Abre el enlace que te ha pasado el realizador para ver el partido.</p>
         <Link className="boton" to="/">Volver al inicio</Link>
+        <Link className="pequeno" to="/privacidad">Aviso de privacidad</Link>
       </main>
     )
   }
@@ -96,6 +97,9 @@ export default function Espectador() {
           {puedeReintentar && (
             <button className="boton" onClick={() => enlaceRef.current?.reintentar()}>Reintentar</button>
           )}
+          <Link className="pequeno" to="/privacidad" target="_blank" rel="noreferrer">
+            Aviso de privacidad
+          </Link>
         </div>
       )}
     </main>

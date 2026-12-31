@@ -34,6 +34,7 @@ export default function Camara() {
   const sala = params.get('sala')
 
   const [empezado, setEmpezado] = useState(false)
+  const [aceptado, setAceptado] = useState(false) // Consentimiento antes de abrir la cámara
   const [estado, setEstado] = useState('Pulsa «Empezar» para conectar')
   const [fase, setFase] = useState('conectando') // Fases de net/enlace.js
   const conectado = fase === 'conectado'
@@ -176,12 +177,28 @@ export default function Camara() {
         </p>
         <p className="aviso">
           Asegúrate de tener permiso de las personas que salgan en la imagen,
-          sobre todo si hay menores. La app no guarda el vídeo en ningún servidor.
+          sobre todo si hay menores. La app no guarda el vídeo en ningún servidor:
+          las cámaras viajan directamente al realizador.
         </p>
+        <label className="consentimiento">
+          <input
+            type="checkbox"
+            checked={aceptado}
+            onChange={(e) => setAceptado(e.target.checked)}
+          />
+          <span>
+            He leído el{' '}
+            <Link to="/privacidad" target="_blank" rel="noreferrer">
+              aviso de privacidad
+            </Link>{' '}
+            y tengo permiso de las personas que aparecen en cámara.
+          </span>
+        </label>
         <p>📐 Pon el móvil en horizontal.</p>
         <button
           className="boton boton-grande"
           onClick={() => { setEmpezado(true); ponerEnHorizontal() }}
+          disabled={!aceptado}
         >
           Empezar
         </button>

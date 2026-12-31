@@ -2,6 +2,7 @@ import { Routes, Route, Link } from 'react-router-dom'
 import Camara from './views/Camara.jsx'
 import Realizador from './views/Realizador.jsx'
 import Espectador from './views/Espectador.jsx'
+import Privacidad from './views/Privacidad.jsx'
 
 function Inicio() {
   return (
@@ -15,6 +16,9 @@ function Inicio() {
       <p className="nota">
         ¿Vas a grabar desde la grada? Escanea el QR que te enseñe el realizador.
       </p>
+      <p className="inicio-pie">
+        <Link to="/privacidad">Aviso de privacidad</Link>
+      </p>
     </main>
   )
 }
@@ -26,6 +30,7 @@ export default function App() {
       <Route path="/camara" element={<Camara />} />
       <Route path="/realizador" element={<Realizador />} />
       <Route path="/ver" element={<Espectador />} />
+      <Route path="/privacidad" element={<Privacidad />} />
       <Route path="*" element={<Inicio />} />
     </Routes>
   )

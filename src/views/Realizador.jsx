@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { urlCamara, urlEspectador } from '../net/peer.js'
 import { MAX_ESPECTADORES } from '../net/emisora.js'
@@ -281,6 +282,9 @@ export default function Realizador() {
             </button>
           </>
         )}
+        <p className="pequeno">
+          <Link to="/privacidad" target="_blank" rel="noreferrer">Aviso de privacidad</Link>
+        </p>
       </aside>
     </main>
   )
