@@ -257,6 +257,203 @@ code {
   font-size: .85rem;
 }
 
+/* Teclas de los atajos de teclado */
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: .1em .35em;
+  border: 1px solid var(--borde);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-size: .78em;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Ayuda de atajos: desplegable bajo el monitor con un mini teclado dibujado */
+.ayuda-atajos {
+  margin: .75rem 0 0;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--suave);
+  font-size: .95rem;
+}
+
+.ayuda-atajos summary {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem 1rem;
+  cursor: pointer;
+  color: var(--texto);
+  font-size: 1rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.ayuda-atajos summary::-webkit-details-marker {
+  display: none;
+}
+
+.ayuda-atajos summary::after {
+  content: '▸';
+  margin-left: auto;
+  color: var(--suave);
+  transition: transform .15s;
+}
+
+.ayuda-atajos[open] summary {
+  border-bottom: 1px solid var(--borde);
+}
+
+.ayuda-atajos[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.ayuda-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(360px, 640px) 1fr;
+  gap: 1.25rem;
+  align-items: start;
+  padding: 1rem 1.2rem;
+}
+
+.atajos-diagrama {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+}
+
+.atajos-camaras {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.atajos-camaras-texto {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.atajos-camaras-teclas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+}
+
+.atajos-camaras-teclas kbd {
+  min-width: 1.9em;
+  padding: .25em .35em;
+  font-size: .95rem;
+}
+
+/* Cuatro columnas como las teclas Q-A-Z, W-S-X, E-D-C y R-F-V */
+.atajos-teclado {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+
+.atajos-fila {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .4rem;
+}
+
+.atajo-tecla {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .35rem;
+  min-height: 5rem;
+  padding: .5rem .35rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--fondo);
+  text-align: center;
+}
+
+.atajo-tecla kbd {
+  min-width: 1.7em;
+  padding: .15em .35em;
+  font-size: 1.35rem;
+  background: var(--panel);
+}
+
+.atajo-tecla span {
+  font-size: .8rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--suave);
+}
+
+/* Las teclas que más se usan (+1) destacan sobre las de restar */
+.atajo-tecla.suma {
+  border-color: var(--acento);
+  background: rgba(232, 93, 4, .13);
+}
+
+.atajo-tecla.suma kbd {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: white;
+}
+
+.atajo-tecla.resta {
+  border-style: dashed;
+}
+
+.atajo-hueco {
+  display: block;
+}
+
+.atajos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: .75rem;
+  line-height: 1.5;
+}
+
+.atajos-lista li {
+  padding: .65rem .8rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+}
+
+.atajos-lista strong {
+  color: var(--texto);
+}
+
+.atajos-lista kbd {
+  margin: 0 .15em;
+  font-size: .85em;
+}
+
+.atajos-pie {
+  margin: 0;
+  padding: 0 1.2rem .9rem;
+  color: var(--suave);
+  font-size: .85rem;
+}
+
+@media (max-width: 900px) {
+  .ayuda-cuerpo {
+    grid-template-columns: 1fr;
+  }
+}
+
 .camaras {
   grid-area: camaras;
 }

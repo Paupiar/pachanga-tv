@@ -19,6 +19,8 @@ export default function PanelMarcador({ marcador, enviar, equipos = marcador.equ
         const { puntos, sets } = marcador[equipo]
         const visible = nombreEquipo(equipos, equipo) // Si el nombre está vacío, «Local»/«Visitante»
         const lado = equipo === 'local' ? 'local' : 'visitante'
+        // Atajos: D/F suman y C/V restan, en la misma columna del teclado
+        const teclas = equipo === 'local' ? { suma: 'D', resta: 'C' } : { suma: 'F', resta: 'V' }
 
         return (
           <div key={equipo} className="equipo-marcador" style={{ borderLeftColor: color }}>
@@ -50,6 +52,7 @@ export default function PanelMarcador({ marcador, enviar, equipos = marcador.equ
                 onClick={() => enviar({ tipo: 'resta', equipo })}
                 disabled={puntos === 0}
                 aria-label={`Restar un punto a ${visible}`}
+                title={`Atajo: ${teclas.resta}`}
               >
                 −1
               </button>
@@ -59,6 +62,7 @@ export default function PanelMarcador({ marcador, enviar, equipos = marcador.equ
                 onClick={() => enviar({ tipo: 'suma', equipo })}
                 disabled={Boolean(partido)}
                 aria-label={`Sumar un punto a ${visible}`}
+                title={`Atajo: ${teclas.suma}`}
               >
                 +1
               </button>
@@ -75,9 +79,9 @@ export default function PanelMarcador({ marcador, enviar, equipos = marcador.equ
           🔥 {marcador.racha.puntos} puntos seguidos de {nombreEquipo(equipos, marcador.racha.equipo)}
         </p>
       )}
-      <button className="boton boton-secundario" onClick={alMostrarEstadisticas}>📊 Mostrar estadísticas (5 s)</button>
+      <button className="boton boton-secundario" onClick={alMostrarEstadisticas} title="Atajo: E">📊 Mostrar estadísticas (5 s)</button>
       <div className="fila-botones">
-        <button className="boton" onClick={() => enviar({ tipo: 'cerrar-set' })} disabled={!set}>Cerrar set</button>
+        <button className="boton" onClick={() => enviar({ tipo: 'cerrar-set' })} disabled={!set} title="Atajo: S">Cerrar set</button>
         <button
           className="boton boton-secundario"
           onClick={() => window.confirm('¿Poner el marcador a cero?') && enviar({ tipo: 'reiniciar' })}

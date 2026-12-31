@@ -95,7 +95,7 @@ export default function PanelAudio({ audio, camaras }) {
       </label>
       {micro === 'encendido' ? (
         <div className="fila-botones">
-          <button className={`boton ${silenciado ? '' : 'boton-secundario'}`} onClick={() => mezclador.silenciar(!silenciado)}>
+          <button className={`boton ${silenciado ? '' : 'boton-secundario'}`} onClick={() => mezclador.silenciar(!silenciado)} title="Atajo: A">
             {silenciado ? '🎙 Volver a antena' : '🔇 Silenciar'}
           </button>
           <button className="boton boton-secundario" onClick={() => mezclador.apagarMicro()}>Apagar micro</button>

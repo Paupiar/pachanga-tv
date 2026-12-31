@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { urlCamara, urlEspectador } from '../net/peer.js'
 import { MAX_ESPECTADORES } from '../net/emisora.js'
 import { useSala } from '../net/useSala.js'
 import { Compositor } from '../realizacion/compositor.js'
-import { crearPintorMarcador } from '../realizacion/marcador.js'
+import { crearPintorMarcador, ganadorSet } from '../realizacion/marcador.js'
+import { atajoDeTecla, esEscribiendo } from '../realizacion/atajos.js'
+import AyudaAtajos from '../realizacion/AyudaAtajos.jsx'
 import { ESTADISTICAS_MS, pintarEstadisticas } from '../realizacion/estadisticas.js'
 import { useMarcador } from '../realizacion/useMarcador.js'
 import { useRepeticion } from '../replay/useRepeticion.js'
@@ -135,6 +137,61 @@ export default function Realizador() {
     }
   }, [sala]) // Se ejecuta cada vez que cambia el id de la sala
 
+  // ─── Atajos de teclado ────────────────────────────────────────────────────
+  // Se registra un único oyente. useEffectEvent permite leer el estado más
+  // reciente (marcador, cámaras, repetición…) sin volver a suscribirse.
+  const alPulsarTecla = useEffectEvent((e) => {
+    // Si se está escribiendo (nombre de equipo, fader…), la tecla es para el campo
+    if (esEscribiendo(e.target)) return
+    const atajo = atajoDeTecla(e)
+    if (!atajo) return
+
+    switch (atajo.tipo) {
+      case 'camara': {
+        const camara = camaras[atajo.numero - 1]
+        if (!camara?.conectada) return
+        e.preventDefault()
+        elegirCamara(camara.id)
+        break
+      }
+      case 'suma':
+      case 'resta':
+        e.preventDefault()
+        enviarMarcador({ tipo: atajo.tipo, equipo: atajo.equipo })
+        break
+      case 'cerrar-set':
+        if (!ganadorSet(marcador)) return
+        e.preventDefault()
+        enviarMarcador({ tipo: 'cerrar-set' })
+        break
+      case 'estadisticas':
+        e.preventDefault()
+        setEstadisticasDesde(performance.now())
+        break
+      case 'repetir':
+        // La misma tecla inicia la repetición o vuelve al directo
+        if (repitiendo) {
+          e.preventDefault()
+          volver()
+        } else if (camaraActiva?.conectada) {
+          e.preventDefault()
+          repetir(camaraActiva)
+        }
+        break
+      case 'silencio':
+        if (audio.estado.micro !== 'encendido') return
+        e.preventDefault()
+        mezclador.silenciar(!audio.estado.silenciado)
+        break
+    }
+  })
+
+  useEffect(() => {
+    const oyente = (e) => alPulsarTecla(e)
+    window.addEventListener('keydown', oyente)
+    return () => window.removeEventListener('keydown', oyente)
+  }, [])
+
   return (
     <main className="realizador">
       <header className="barra-superior">
@@ -152,28 +209,33 @@ export default function Realizador() {
         />
         <div className="repeticion">
           {repitiendo ? (
-            <button className="boton boton-grande" onClick={volver}>■ Volver al directo</button>
+            <button className="boton boton-grande" onClick={volver} title="Atajo: R">■ Volver al directo</button>
           ) : (
-            <button className="boton boton-grande" onClick={() => repetir(camaraActiva)} disabled={!camaraActiva}>
+            <button className="boton boton-grande" onClick={() => repetir(camaraActiva)} disabled={!camaraActiva} title="Atajo: R">
               ⟲ REPETICIÓN
             </button>
           )}
           {aviso && <span className="pequeno" role="status">{aviso}</span>}
         </div>
+
+        <AyudaAtajos />
       </section>
 
       <section className="camaras">
         <h2>Cámaras ({camaras.filter((c) => c.conectada).length})</h2>
         <div className="camaras-lista">
-          {camaras.map((c) => (
+          {camaras.map((c, i) => (
             <div key={c.id} className="miniatura-caja">
               <button
                 className={`miniatura ${c.id === enDirectoId ? 'en-directo' : ''} ${c.conectada ? '' : 'caida'}`}
                 onClick={() => elegirCamara(c.id)}
                 disabled={!c.conectada}
+                title={i < 9 ? `Atajo: ${i + 1}` : undefined}
               >
                 <VideoStream stream={c.stream} />
-                <span>{c.nombre}{c.conectada ? '' : ' · Reconectando…'}</span>
+                <span>
+                  {i < 9 && <kbd>{i + 1}</kbd>} {c.nombre}{c.conectada ? '' : ' · Reconectando…'}
+                </span>
               </button>
               {c.conectada && (
                 <button className="boton boton-secundario boton-repetir" onClick={() => repetir(c)} disabled={repitiendo}>
