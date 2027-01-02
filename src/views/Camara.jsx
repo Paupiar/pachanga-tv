@@ -8,6 +8,7 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { idDeCamara } from '../net/peer.js'
 import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
 import { useVertical } from '../net/useVertical.js'
+import { usePantallaEncendida } from '../ui/usePantallaEncendida.js'
 
 // Android permite girar la pantalla desde la web si está a pantalla completa.
 // El iPhone no: ahí se pide a la persona que gire el móvil.
@@ -46,6 +47,7 @@ export default function Camara() {
   const vertical = useVertical()
   const [abierta, setAbierta] = useState(false)
   if (empezado && !vertical && !abierta) setAbierta(true)
+  usePantallaEncendida(abierta)
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
@@ -170,38 +172,42 @@ export default function Camara() {
 
   if (!empezado) {
     return (
-      <main className="centrado">
-        <h1>📱 Cámara de Pachanga TV</h1>
-        <p>
-          Vas a emitir en directo para la sala <code>{sala}</code>.
-        </p>
-        <p className="aviso">
-          Asegúrate de tener permiso de las personas que salgan en la imagen,
-          sobre todo si hay menores. La app no guarda el vídeo en ningún servidor:
-          las cámaras viajan directamente al realizador.
-        </p>
-        <label className="consentimiento">
-          <input
-            type="checkbox"
-            checked={aceptado}
-            onChange={(e) => setAceptado(e.target.checked)}
-          />
-          <span>
-            He leído el{' '}
-            <Link to="/privacidad" target="_blank" rel="noreferrer">
-              aviso de privacidad
-            </Link>{' '}
-            y tengo permiso de las personas que aparecen en cámara.
-          </span>
-        </label>
-        <p>📐 Pon el móvil en horizontal.</p>
-        <button
-          className="boton boton-grande"
-          onClick={() => { setEmpezado(true); ponerEnHorizontal() }}
-          disabled={!aceptado}
-        >
-          Empezar
-        </button>
+      <main className="centrado camara-previa">
+        <div>
+          <h1>📱 Cámara de Pachanga TV</h1>
+          <p>
+            Vas a emitir imagen y sonido en directo para la sala <code>{sala}</code>.
+          </p>
+          <p className="aviso">
+            Asegúrate de tener permiso de las personas que salgan en la imagen,
+            sobre todo si hay menores. La app no guarda el vídeo en ningún servidor:
+            las cámaras viajan directamente al realizador.
+          </p>
+        </div>
+        <div>
+          <label className="consentimiento">
+            <input
+              type="checkbox"
+              checked={aceptado}
+              onChange={(e) => setAceptado(e.target.checked)}
+            />
+            <span>
+              He leído el{' '}
+              <Link to="/privacidad" target="_blank" rel="noreferrer">
+                aviso de privacidad
+              </Link>{' '}
+              y tengo permiso de las personas que aparecen en cámara.
+            </span>
+          </label>
+          <p>📐 Pon el móvil en horizontal.</p>
+          <button
+            className="boton boton-grande"
+            onClick={() => { setEmpezado(true); ponerEnHorizontal() }}
+            disabled={!aceptado}
+          >
+            Empezar
+          </button>
+        </div>
       </main>
     )
   }

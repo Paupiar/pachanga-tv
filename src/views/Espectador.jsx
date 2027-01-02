@@ -3,11 +3,11 @@
 // llega en su llamada. El diseño final es la tarjeta [D] «Vista del espectador».
 // ────────────────────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
 
 export default function Espectador() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const sala = params.get('sala')
 
   const [stream, setStream] = useState(null)
@@ -59,8 +59,27 @@ export default function Espectador() {
     return (
       <main className="centrado">
         <h1>📺 Pachanga TV</h1>
-        <p>Abre el enlace que te ha pasado el realizador para ver el partido.</p>
-        <Link className="boton" to="/">Volver al inicio</Link>
+        <p>Abre el enlace que te ha pasado el realizador o escribe el código de la sala.</p>
+        <form
+          className="codigo-sala"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const codigo = new FormData(e.currentTarget).get('sala').trim().toLowerCase()
+            if (codigo) setParams({ sala: codigo })
+          }}
+        >
+          <input
+            name="sala"
+            placeholder="pachanga-ab12cd"
+            aria-label="Código de la sala"
+            autoCapitalize="none"
+            autoComplete="off"
+            spellCheck="false"
+            required
+          />
+          <button className="boton">Ver</button>
+        </form>
+        <Link className="boton boton-secundario" to="/">Volver al inicio</Link>
         <Link className="pequeno" to="/privacidad">Aviso de privacidad</Link>
       </main>
     )

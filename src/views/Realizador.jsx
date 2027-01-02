@@ -14,6 +14,8 @@ import { useRepeticion } from '../replay/useRepeticion.js'
 import PanelMarcador from '../realizacion/PanelMarcador.jsx'
 import { useMezclador } from '../audio/useMezclador.js'
 import PanelAudio from '../audio/PanelAudio.jsx'
+import BotonCopiar from '../ui/BotonCopiar.jsx'
+import { usePantallaEncendida } from '../ui/usePantallaEncendida.js'
 
 
 // La función que sirve para mostrar el video en directo dentro de las miniaturas de las cámaras
@@ -44,6 +46,9 @@ function Calidad({ datos }) {
 }
 
 export default function Realizador() {
+  // Si el portátil se suspende, se corta la emisión para todos
+  usePantallaEncendida(true)
+
   // La red (sala, cámaras y espectadores) vive en net/useSala.js
   const {
     sala, estado, hayError, camaras, enDirectoId, elegirCamara, quitarCamara, espectadores, emisora,
@@ -257,6 +262,19 @@ export default function Realizador() {
             </div>
           ))}
         </div>
+
+        <div className="unir">
+          <h2>Unir cámaras</h2>
+          <canvas ref={qrRef} className="qr" />
+          {sala && (
+            <>
+              <p className="pequeno">Sala: <code>{sala}</code></p>
+              <BotonCopiar className="boton boton-secundario" texto={urlCamara(sala)}>
+                Copiar enlace de cámara
+              </BotonCopiar>
+            </>
+          )}
+        </div>
       </section>
 
       <aside className="lateral">
@@ -266,14 +284,8 @@ export default function Realizador() {
           alMostrarEstadisticas={() => setEstadisticasDesde(performance.now())}
         />
         <PanelAudio audio={audio} camaras={camaras} />
-        <h2>Unir cámaras</h2>
-        <canvas ref={qrRef} className="qr" />
         {sala && (
           <>
-            <p className="pequeno">Sala: <code>{sala}</code></p>
-            <button className="boton" onClick={() => navigator.clipboard.writeText(urlCamara(sala))}>
-              Copiar enlace de cámara
-            </button>
             <h2>Espectadores</h2>
             <p className="contador-espectadores">
               👀 {espectadores} {espectadores === 1 ? 'espectador' : 'espectadores'}
@@ -282,9 +294,9 @@ export default function Realizador() {
             {espectadores > 0 && (
               <p className="pequeno">Subida: {(calidad.subidaKbps / 1000).toFixed(1)} Mb/s</p>
             )}
-            <button className="boton boton-secundario" onClick={() => navigator.clipboard.writeText(urlEspectador(sala))}>
+            <BotonCopiar className="boton boton-secundario" texto={urlEspectador(sala)}>
               Copiar enlace para la familia
-            </button>
+            </BotonCopiar>
           </>
         )}
         <p className="pequeno">
