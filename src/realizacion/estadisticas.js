@@ -1,5 +1,5 @@
 // ─── realizacion/estadisticas.js · Rol B (Realización) ──────────────────────
-// Banda inferior con los sets jugados y la racha, para los descansos.
+// Banda inferior con goles por parte o sets y racha de vóley.
 // ────────────────────────────────────────────────────────────────────────────
 import { EQUIPOS, nombreEquipo } from './marcador.js'
 
@@ -37,13 +37,30 @@ export function pintarEstadisticas(ctx, w, h, transcurrido, marcador, equipos = 
 
   const cabecera = y + 26 * s
   const filas = { local: y + 66 * s, visitante: y + 112 * s }
-  const hayRacha = racha.puntos >= RACHA_MINIMA
+  const futsal = marcador.deporte === 'futsal'
+  const hayRacha = !futsal && racha.puntos >= RACHA_MINIMA
   texto('ASÍ VA EL PARTIDO', x + 28 * s, cabecera, 16, '#ffd166')
 
   for (const [equipo, fy] of Object.entries(filas)) {
     ctx.fillStyle = equipos[equipo].color
     ctx.fillRect(x, fy - 19 * s, 8 * s, 38 * s)
     texto(nombreEquipo(equipos, equipo), x + 28 * s, fy, 26, 'white', 'left', 200 * s)
+  }
+
+  if (futsal) {
+    const titulos = ['1.ª PARTE', '2.ª PARTE', 'TOTAL']
+    titulos.forEach((titulo, i) => {
+      const cx = x + (370 + i * 230) * s
+      texto(titulo, cx, cabecera, 16, '#ffd166', 'center')
+      for (const [equipo, fy] of Object.entries(filas)) {
+        const total = actual[equipo]
+        const primera = marcador.descanso?.[equipo] ?? total
+        const goles = [primera, marcador.descanso ? total - primera : '–', total]
+        texto(goles[i], cx, fy, 28, 'white', 'center')
+      }
+    })
+    ctx.restore()
+    return
   }
 
   columnas.forEach((set, i) => {

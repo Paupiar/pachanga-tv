@@ -681,6 +681,19 @@ kbd {
   padding: .5rem .6rem;
 }
 
+.reloj-partido {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .9rem;
+}
+
+.reloj-partido strong {
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+  color: #ffd166;
+}
+
 /* Cada equipo: color y nombre editables arriba, puntos y sets abajo */
 .equipo-marcador {
   display: flex;

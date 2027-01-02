@@ -160,7 +160,12 @@ export default function Realizador() {
         e.preventDefault()
         enviarMarcador({ tipo: atajo.tipo, equipo: atajo.equipo })
         break
-      case 'cerrar-set':
+      case 'reloj-o-set':
+        if (marcador.deporte === 'futsal') {
+          e.preventDefault()
+          enviarMarcador({ tipo: 'reloj', ahora: Date.now() })
+          break
+        }
         if (!ganadorSet(marcador)) return
         e.preventDefault()
         enviarMarcador({ tipo: 'cerrar-set' })
@@ -219,7 +224,7 @@ export default function Realizador() {
           {aviso && <span className="pequeno" role="status">{aviso}</span>}
         </div>
 
-        <AyudaAtajos />
+        <AyudaAtajos futsal={marcador.deporte === 'futsal'} />
       </section>
 
       <section className="camaras">
