@@ -436,10 +436,7 @@ kbd {
 }
 
 .ayuda-cuerpo {
-  display: grid;
-  grid-template-columns: minmax(360px, 640px) 1fr;
-  gap: 1.25rem;
-  align-items: start;
+  max-width: 680px;
   padding: 1rem 1.2rem;
 }
 
@@ -532,45 +529,6 @@ kbd {
 
 .atajo-hueco {
   display: block;
-}
-
-.atajos-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: .75rem;
-  line-height: 1.5;
-}
-
-.atajos-lista li {
-  padding: .65rem .8rem;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-  background: var(--fondo);
-}
-
-.atajos-lista strong {
-  color: var(--texto);
-}
-
-.atajos-lista kbd {
-  margin: 0 .15em;
-  font-size: .85em;
-}
-
-.atajos-pie {
-  margin: 0;
-  padding: 0 1.2rem .9rem;
-  color: var(--suave);
-  font-size: .85rem;
-}
-
-@media (max-width: 900px) {
-  .ayuda-cuerpo {
-    grid-template-columns: 1fr;
-  }
 }
 
 .camaras {
