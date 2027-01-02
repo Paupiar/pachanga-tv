@@ -11,6 +11,8 @@ function cargar() {
     return {
       ...marcadorInicial,
       ...guardado,
+      // Antes del selector todos los partidos guardados eran de vóley.
+      deporte: guardado.deporte ?? 'voley',
       // Se mezclan los equipos por si el marcador guardado es de antes de que
       // se pudieran editar los nombres y colores: así nunca falta un campo.
       equipos: {

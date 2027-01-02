@@ -6,7 +6,7 @@
 // zona de reposo (A S D F) y con las funciones parecidas juntas:
 //
 //            E  R     estadísticas · repetición
-//      A  S  D  F     micro · cerrar set · +1 local · +1 visitante
+//      A  S  D  F     micro · reloj o cerrar set · +1 local · +1 visitante
 //            C  V     −1 local · −1 visitante
 //
 // Las cámaras siguen en la fila de números (1–9).
@@ -44,7 +44,7 @@ export function atajoDeTecla(e) {
     case 'KeyV': return { tipo: 'resta', equipo: 'visitante' }
 
     // Resto de la mano izquierda
-    case 'KeyS': return { tipo: 'cerrar-set' } // S de Set
+    case 'KeyS': return { tipo: 'reloj-o-set' }
     case 'KeyE': return { tipo: 'estadisticas' } // E de Estadísticas
     case 'KeyR': return { tipo: 'repetir' } // R de Repetición (iniciar / volver)
     case 'KeyA': return { tipo: 'silencio' } // A de Audio (micro)
