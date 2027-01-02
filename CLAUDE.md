@@ -40,6 +40,7 @@ Pendiente `6b2a9f32c2c5d2a70f87097d` · Esta semana `6b2a9f329fd682b2692b732a` �
 - **TURN: ExpressTURN gratis** (1000 GB/mes, solo puerto 3478), comprobado con `?relay=1` en la web publicada. Credenciales temporales: aplazadas.
 - Hitos 1, 2 y 3 y pruebas en móviles reales: hechos, según Pau. Tarjetas [A] en «Hecho». Sin probar: Firefox y eduroam.
 - C: medir la memoria del búfer; selector de velocidad (opcional).
-- D, sin empezar en Git: mockup (`docs/mockup/` vacío), PWA, README (URL y nombres), guion y PDF.
+- D (Iris): mockup, PWA, diseño de las vistas y README, en ramas `d/…`; guion y borrador del PDF en `docs/entrega/`. Faltan las tomas, el vídeo (OneDrive) y el PDF final.
+- El marcador por defecto es el de fútbol sala; el de vóley se elige en el panel.
 - Medido con dispositivos simulados: 3 espectadores, 25 % de CPU y 5,2 Mb/s de subida.
 - Fechas: partido real, 4 ene (el informe de B dice 6, por confirmar) · congelación, 7 ene.
