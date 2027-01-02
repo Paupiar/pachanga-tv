@@ -12,8 +12,8 @@ export default function Privacidad() {
 
       <h2>Qué hace la app con la cámara y el micrófono</h2>
       <p>
-        La cámara de los móviles de la grada y el micrófono del comentarista solo
-        se usan para construir la retransmisión en directo. El vídeo y el audio
+        La cámara y el micrófono de los móviles de la grada, y el micrófono del
+        comentarista, solo se usan para construir la retransmisión en directo. El vídeo y el audio
         viajan cifrados (WebRTC: DTLS-SRTP) entre los dispositivos que participan
         en la emisión y no se graban ni se almacenan en ningún servidor.
       </p>
@@ -51,7 +51,9 @@ export default function Privacidad() {
       <p>
         La app guarda en la sesión del navegador el código de la sala y el
         marcador para no perderlos al recargar. No hay cuentas, perfiles,
-        cookies de seguimiento ni se guardan vídeos.
+        cookies de seguimiento ni se guardan vídeos. También guarda en el
+        dispositivo los archivos de la propia app (código, estilos e iconos) para
+        abrir más rápido y poder instalarse.
       </p>
 
       <p>
