@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Mockup · Pachanga TV</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: #fff; color: #1d2433; font: 15px/1.35 system-ui, 'Segoe UI', sans-serif; padding: 24px }
+  .lamina { width: 1400px; padding: 28px; margin-bottom: 32px; background: #f4f5f8 }
+  h1 { font-size: 26px } h1 small { font-weight: 400; color: #667; font-size: 17px; margin-left: 8px }
+  .fila { display: flex; gap: 28px; margin-top: 20px; align-items: flex-start }
+  figure { flex: 1 } figcaption { margin-top: 8px; color: #556 }
+  .pantalla { border: 3px solid #1d2433; border-radius: 14px; background: #fff; overflow: hidden; position: relative }
+  .movil { aspect-ratio: 844 / 390; border-radius: 26px; border-width: 8px }
+  .tele { aspect-ratio: 16 / 9 }
+  .img { background: repeating-linear-gradient(45deg, #dfe3ea 0 14px, #e9ecf1 14px 28px); display: grid; place-items: center; color: #778; position: relative }
+  .lleno { position: absolute; inset: 0 }
+  .caja { border: 2px solid #aab1bf; border-radius: 8px; padding: 8px 10px; background: #fff }
+  .b { border: 2px solid #1d2433; border-radius: 8px; padding: 8px 12px; text-align: center; font-weight: 600; background: #fff }
+  .p { background: #e85d04; border-color: #e85d04; color: #fff }
+  .rojo { background: #e5383b; border-color: #e5383b; color: #fff }
+  .col { display: flex; flex-direction: column; gap: 9px } .lin { display: flex; gap: 8px; align-items: center } .lin > .b { flex: 1 }
+  .t { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #667; text-transform: uppercase }
+  .gris { color: #667; font-size: 13px }
+  .marcador { position: absolute; left: 3%; top: 5%; background: #1d2433; color: #fff; padding: 6px 12px; border-radius: 4px; font-weight: 700; font-size: 14px }
+  .nota { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #3a86ff; color: #fff; font-size: 12px; font-weight: 700; flex: none }
+  .notas { columns: 2; column-gap: 36px; margin-top: 18px; padding: 0; list-style: none } .notas li { margin-bottom: 7px; display: flex; gap: 9px; break-inside: avoid }
+  .mesa { display: grid; grid-template-columns: 210px 1fr 250px; gap: 16px; padding: 14px }
+</style>
+
+<section class="lamina" id="camara">
+  <h1>1 · Cámara <small>/camara · móvil en la grada, en horizontal</small></h1>
+  <div class="fila">
+    <figure>
+      <div class="pantalla movil" style="display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:22px;align-items:center">
+        <div class="col"><strong style="font-size:20px">Cámara de Pachanga TV</strong><span>Sala: pachanga-ab12cd</span><div class="caja gris">Pide permiso a quien salga, sobre todo si hay menores. El vídeo no se guarda.</div></div>
+        <div class="col"><div>☐ He leído el <u>aviso de privacidad</u> y tengo permiso <span class="nota">1</span></div><div class="b p" style="padding:16px">Empezar</div><span class="gris">Pon el móvil en horizontal <span class="nota">2</span></span></div>
+      </div>
+      <figcaption>Antes de emitir</figcaption>
+    </figure>
+    <figure>
+      <div class="pantalla movil"><div class="img lleno">vista previa de la cámara trasera</div><div class="b rojo" style="position:absolute;left:16px;bottom:14px;border-radius:99px">● EN DIRECTO <span class="nota">3</span></div></div>
+      <figcaption>Emitiendo: la imagen ocupa toda la pantalla</figcaption>
+    </figure>
+  </div>
+  <ul class="notas">
+    <li><span class="nota">1</span>Sin marcar la casilla no se enciende la cámara.</li>
+    <li><span class="nota">2</span>«Empezar» se ve sin desplazarse. En vertical, un aviso pide girar el móvil.</li>
+    <li><span class="nota">3</span>Único dato en pantalla: en directo, conectado o reconectando.</li>
+  </ul>
+</section>
+
+<section class="lamina" id="realizador">
+  <h1>2 · Realizador <small>/realizador · portátil en el pabellón</small></h1>
+  <div class="pantalla" style="margin-top:20px">
+    <div class="lin" style="justify-content:space-between;padding:10px 16px;border-bottom:2px solid #d5d9e1"><strong>Pachanga TV · Realización</strong><span class="caja" style="padding:3px 10px">Sala abierta</span></div>
+    <div class="mesa">
+      <div class="col">
+        <span class="t">Cámaras <span class="nota">1</span></span>
+        <div class="img" style="height:104px;border:4px solid #e5383b;border-radius:8px">1 · Cam 1</div><div class="b" style="padding:4px">⟲ Repetir Cam 1</div>
+        <div class="img" style="height:104px;border:2px solid #aab1bf;border-radius:8px">2 · Cam 2</div><div class="b" style="padding:4px">⟲ Repetir Cam 2</div>
+        <span class="t">Unir cámaras <span class="nota">2</span></span>
+        <div class="img" style="height:120px;width:120px;align-self:center;border:2px solid #1d2433">QR</div>
+        <div class="b" style="padding:5px">Copiar enlace de cámara</div>
+      </div>
+      <div class="col">
+        <span class="t">Salida (Cam 1) <span class="nota">3</span></span>
+        <div class="img tele" style="border:4px solid #e5383b;border-radius:8px">lo mismo que ve la familia<div class="marcador">LOCAL 2<br>VISITANTE 1<br><small>1.ª parte</small></div></div>
+        <div class="lin"><div class="b p" style="font-size:18px;padding:13px 26px;flex:none">⟲ REPETICIÓN <span class="nota">4</span></div></div>
+        <div class="caja">⌨ Atajos de teclado ▸</div>
+      </div>
+      <div class="col">
+        <span class="t">Marcador <span class="nota">5</span></span>
+        <div class="caja">Fútbol sala ▾</div>
+        <div class="lin" style="justify-content:space-between"><span>1.ª parte</span><strong style="font-size:24px">12:34</strong></div>
+        <div class="b p">Iniciar / pausar reloj</div>
+        <div class="caja col" style="border-left:6px solid #e85d04"><span>LOCAL</span><div class="lin"><div class="b">−1</div><strong>2</strong><div class="b p">+1</div></div></div>
+        <div class="caja col" style="border-left:6px solid #3a86ff"><span>VISITANTE</span><div class="lin"><div class="b">−1</div><strong>1</strong><div class="b p">+1</div></div></div>
+        <span class="t">Audio <span class="nota">6</span></span>
+        <div class="lin" style="justify-content:space-between"><div class="caja">Pista ▮▮▯</div><div class="caja">Voz ▮▯▯</div></div>
+        <div class="b">Activar comentarista</div>
+        <span class="t">Espectadores</span><div>3 (máx. 5)</div>
+        <div class="b" style="padding:5px">Copiar enlace para la familia</div>
+      </div>
+    </div>
+  </div>
+  <ul class="notas">
+    <li><span class="nota">1</span>Las cámaras, junto al monitor. Borde rojo: la que está en directo. Clic o tecla 1–9 para cambiar.</li>
+    <li><span class="nota">2</span>QR a la vista para que entre otro móvil en cualquier momento.</li>
+    <li><span class="nota">3</span>El monitor se ajusta al alto de la ventana para no tener que desplazarse.</li>
+    <li><span class="nota">4</span>El botón más grande: es la acción con más prisa.</li>
+    <li><span class="nota">5</span>Deporte, reloj, nombres, colores y goles. En vóley, puntos y sets.</li>
+    <li><span class="nota">6</span>Un fader y un vúmetro por fuente.</li>
+  </ul>
+</section>
+
+<section class="lamina" id="espectador">
+  <h1>3 · Espectador <small>/ver · móvil, tableta u ordenador en casa</small></h1>
+  <div class="fila">
+    <figure>
+      <div class="pantalla tele"><div class="lleno col" style="align-items:center;justify-content:center"><strong style="font-size:24px">Pachanga TV</strong><span>Abre el enlace que te han pasado o escribe el código</span><div class="lin"><div class="caja" style="width:210px;color:#889">pachanga-ab12cd</div><div class="b p">Ver</div><span class="nota">1</span></div><u class="gris">Aviso de privacidad</u></div></div>
+      <figcaption>Sin enlace</figcaption>
+    </figure>
+    <figure>
+      <div class="pantalla tele"><div class="img lleno">emisión a pantalla completa<div class="marcador">LOCAL 2<br>VISITANTE 1</div></div><div class="b p" style="position:absolute;top:16px;left:50%;transform:translateX(-50%)">Activar sonido <span class="nota">2</span></div></div>
+      <figcaption>Viendo el partido</figcaption>
+    </figure>
+  </div>
+  <ul class="notas">
+    <li><span class="nota">1</span>Con el enlace se entra directo. El código es la alternativa.</li>
+    <li><span class="nota">2</span>El navegador obliga a empezar en silencio. Un solo botón, que desaparece al pulsarlo.</li>
+  </ul>
+</section>
+</html>
