@@ -16,7 +16,6 @@
     { "src": "/iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Realizar un partido", "url": "/realizador" },
-    { "name": "Ver un partido", "url": "/ver" }
+    { "name": "Iniciar retransmisión", "url": "/realizador" }
   ]
 }

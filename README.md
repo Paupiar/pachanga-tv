@@ -26,9 +26,9 @@ La app es la real; la imagen de las cámaras es un partido simulado. El mockup e
 
 ## Cómo se usa
 
-1. En el portátil, abre la web y pulsa **Soy el realizador**.
+1. En el portátil, abre la web y pulsa **Iniciar retransmisión**.
 2. Con cada móvil, escanea el QR, acepta el aviso de privacidad, pulsa **Empezar** y ponlo en horizontal.
-3. Pulsa **Copiar enlace para la familia** y envíalo. También se puede entrar en **Ver un partido** con el código de la sala.
+3. Pulsa **Copiar enlace para la familia** y envíalo. También se puede entrar en `/ver` con el código de la sala.
 4. Cambia de plano con un clic o con las teclas `1`–`9`. El resto de atajos está en **Atajos de teclado**, bajo el monitor.
 
 Para instalarla: **Instalar la app** en la portada (Chrome y Edge) o **Compartir → Añadir a pantalla de inicio** (iPhone).

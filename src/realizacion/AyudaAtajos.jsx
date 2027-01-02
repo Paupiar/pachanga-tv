@@ -64,29 +64,7 @@ export default function AyudaAtajos({ futsal }) {
             ))}
           </div>
         </div>
-
-        <ul className="atajos-lista">
-          <li>
-            <strong>{futsal ? 'Goles' : 'Puntos'}:</strong> <kbd>D</kbd>/<kbd>F</kbd> suman al local/visitante;
-            justo debajo, <kbd>C</kbd>/<kbd>V</kbd> restan.
-          </li>
-          <li>
-            <strong>Realización:</strong> <kbd>S</kbd> {futsal ? 'inicia o pausa el reloj' : 'cierra el set'}, <kbd>E</kbd> muestra
-            las estadísticas y <kbd>R</kbd> inicia la repetición o vuelve al directo.
-          </li>
-          <li>
-            <strong>Audio:</strong> <kbd>A</kbd> silencia o recupera al comentarista.
-          </li>
-          <li>
-            <strong>Cámaras:</strong> <kbd>1</kbd>–<kbd>9</kbd> cambian al plano con ese
-            número en su miniatura.
-          </li>
-        </ul>
       </div>
-
-      <p className="atajos-pie">
-        Se desactivan mientras escribes en un campo (por ejemplo, el nombre de un equipo).
-      </p>
     </details>
   )
 }

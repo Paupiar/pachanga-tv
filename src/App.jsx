@@ -13,11 +13,11 @@ function Inicio() {
       <h1>Pachanga TV</h1>
       <p className="lema">La tele de tu equipo, hecha con los móviles de la grada</p>
       <div className="inicio-botones">
-        <Link className="boton boton-grande" to="/realizador">🎬 Soy el realizador</Link>
-        <Link className="boton boton-grande boton-secundario" to="/ver">📺 Ver un partido</Link>
+        <Link className="boton boton-grande" to="/realizador">🎬 Iniciar retransmisión</Link>
       </div>
       <p className="nota">
         ¿Vas a grabar desde la grada? Escanea el QR que te enseñe el realizador.
+        Para ver un partido, abre el enlace que te hayan pasado.
       </p>
       {instalar && (
         <button className="boton boton-secundario" onClick={instalar}>⬇ Instalar la app</button>
