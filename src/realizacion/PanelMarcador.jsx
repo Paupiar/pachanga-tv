@@ -4,6 +4,55 @@ import { EQUIPOS, fase, ganadorPartido, ganadorSet, nombreEquipo, numeroDeSet, t
 // Longitud máxima del nombre: cabe en el marcador del canvas sin apretarse.
 const MAX_NOMBRE = 14
 
+// Minutos y segundos editables. Se aplican al pulsar Intro o salir del campo.
+function EditorTiempo({ ms, enviar }) {
+  const [minutos, segundos] = textoReloj(ms).split(':')
+
+  function aplicar(e) {
+    if (e.currentTarget.contains(e.relatedTarget)) return // De minutos a segundos: aún se está editando
+    const campos = e.currentTarget.elements
+    const leer = (campo, max) => Math.min(max, Math.max(0, Math.trunc(Number(campo.value)) || 0))
+    const min = leer(campos.minutos, 99)
+    const seg = leer(campos.segundos, 59)
+    const dos = (n) => String(n).padStart(2, '0')
+    campos.minutos.value = dos(min)
+    campos.segundos.value = dos(seg)
+    // Sin cambios no se envía: así no se pierden las décimas que llevaba el reloj
+    if (`${dos(min)}:${dos(seg)}` === textoReloj(ms)) return
+    enviar({ tipo: 'ajustar-tiempo', ms: (min * 60 + seg) * 1000 })
+  }
+
+  const campo = (name, valor, max, etiqueta) => (
+    <input
+      type="number"
+      name={name}
+      defaultValue={valor}
+      min="0"
+      max={max}
+      inputMode="numeric"
+      aria-label={etiqueta}
+      title={`${etiqueta} (editable)`}
+      onFocus={(e) => e.currentTarget.select()}
+    />
+  )
+
+  return (
+    // Con otro tiempo se crea de nuevo, para que los campos muestren el valor actual
+    <form
+      key={ms}
+      className="reloj-editor"
+      noValidate // Los valores fuera de rango se corrigen en aplicar()
+      onBlur={aplicar}
+      onSubmit={(e) => { e.preventDefault(); document.activeElement.blur() }}
+    >
+      {campo('minutos', minutos, 99, 'Minutos')}
+      <span>:</span>
+      {campo('segundos', segundos, 59, 'Segundos')}
+      <button hidden>Aplicar</button>
+    </form>
+  )
+}
+
 function Reloj({ marcador, enviar }) {
   const [ahora, actualizar] = useState(Date.now)
   const { fin, parte } = marcador
@@ -26,8 +75,11 @@ function Reloj({ marcador, enviar }) {
     <>
       <div className="reloj-partido">
         <span>{fase(marcador, ms)}</span>
-        <strong role="timer">{textoReloj(ms)}</strong>
+        {enMarcha
+          ? <strong role="timer">{textoReloj(ms)}</strong>
+          : <EditorTiempo ms={ms} enviar={enviar} />}
       </div>
+      {enMarcha && <p className="pequeno reloj-nota">Pausa el reloj para cambiar el tiempo</p>}
       <button className="boton" disabled={!ms} title="Atajo: S"
         onClick={() => enviar({ tipo: 'reloj', ahora: Date.now() })}>
         {enMarcha ? 'Pausar reloj' : 'Iniciar reloj'}
