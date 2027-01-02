@@ -271,7 +271,46 @@ a {
   object-fit: contain; /* Se ve todo lo que se emite, sin recortes */
 }
 
+/* Zoom: el pellizco se hace sobre la imagen y los mandos van a la derecha */
+.zoom-zona {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.zoom-mandos {
+  position: absolute;
+  z-index: 1; /* Por encima de la barra de estado */
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .35rem .6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+}
+
+.zoom-mandos .boton {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.zoom-mandos input {
+  width: min(11rem, 24vw);
+  accent-color: var(--acento);
+}
+
+.zoom-mandos output {
+  min-width: 2.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .camara-girar {
+  z-index: 2;
   position: absolute;
   inset: 0;
   display: flex;
@@ -305,7 +344,7 @@ a {
   bottom: 0;
   display: flex;
   gap: .5rem;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   padding: 1rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) 1rem;
   background: linear-gradient(transparent, rgba(0, 0, 0, .7));

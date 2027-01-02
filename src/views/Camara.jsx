@@ -8,6 +8,7 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { idDeCamara } from '../net/peer.js'
 import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
 import { useVertical } from '../net/useVertical.js'
+import ZoomCamara from '../ui/ZoomCamara.jsx'
 import { usePantallaEncendida } from '../ui/usePantallaEncendida.js'
 
 // Android permite girar la pantalla desde la web si está a pantalla completa.
@@ -25,7 +26,8 @@ async function ponerEnHorizontal() {
 // que no tiene, da la webcam para poder hacer pruebas.
 function abrirCamara() {
   return navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+    // `zoom: true` pide permiso para el zoom; si la cámara no tiene, se ignora
+    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, zoom: true },
     audio: true,
   })
 }
@@ -41,6 +43,7 @@ export default function Camara() {
   const conectado = fase === 'conectado'
   const [fallo, setFallo] = useState('') // Problema con la cámara del móvil
   const [enDirecto, setEnDirecto] = useState(false)
+  const [pistaVideo, setPistaVideo] = useState(null) // La que se está enviando, para el zoom
 
   // La cámara no se abre hasta que el móvil está en horizontal. Una vez abierta,
   // si se gira un momento no se corta la emisión: solo se tapa con el aviso.
@@ -69,6 +72,7 @@ export default function Camara() {
         streamRef.current = stream
         videoRef.current.srcObject = stream
         vigilar(stream)
+        setPistaVideo(stream.getVideoTracks()[0])
 
         const metadata = { tipo: 'camara', idCamara: idDeCamara() }
         enlaceRef.current = crearEnlace({
@@ -126,6 +130,7 @@ export default function Camara() {
     streamRef.current = stream
     videoRef.current.srcObject = stream
     vigilarPistas(stream)
+    setPistaVideo(stream.getVideoTracks()[0])
     setFallo('')
   }
 
@@ -215,6 +220,7 @@ export default function Camara() {
   return (
     <main className="camara">
       <video ref={videoRef} className="camara-video" autoPlay playsInline muted />
+      {pistaVideo && <ZoomCamara pista={pistaVideo} />}
       <div className="camara-barra">
         <span className={`insignia ${fallo ? 'error' : enDirecto ? 'directo' : conectado ? 'online' : 'offline'}`}>
           {fallo || (enDirecto ? '● EN DIRECTO' : estado)}
