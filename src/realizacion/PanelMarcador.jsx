@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Icono from '../ui/Icono.jsx'
 import { EQUIPOS, fase, ganadorPartido, ganadorSet, nombreEquipo, numeroDeSet, textoReloj, tiempoRestante } from './marcador.js'
 
 // Longitud máxima del nombre: cabe en el marcador del canvas sin apretarse.
@@ -191,10 +192,10 @@ export default function PanelMarcador({ marcador, enviar, equipos = marcador.equ
       {partido && <p className="aviso-set" role="status">Partido para {nombreEquipo(equipos, partido)}</p>}
       {!futsal && marcador.racha.puntos >= 3 && (
         <p className="pequeno racha">
-          🔥 {marcador.racha.puntos} puntos seguidos de {nombreEquipo(equipos, marcador.racha.equipo)}
+          <Icono nombre="racha" /> {marcador.racha.puntos} puntos seguidos de {nombreEquipo(equipos, marcador.racha.equipo)}
         </p>
       )}
-      <button className="boton boton-secundario" onClick={alMostrarEstadisticas} title="Atajo: E">📊 Mostrar estadísticas (5 s)</button>
+      <button className="boton boton-secundario" onClick={alMostrarEstadisticas} title="Atajo: E"><Icono nombre="grafica" /> Mostrar estadísticas (5 s)</button>
       <div className="fila-botones">
         {!futsal && <button className="boton" onClick={() => enviar({ tipo: 'cerrar-set' })} disabled={!set} title="Atajo: S">Cerrar set</button>}
         <button

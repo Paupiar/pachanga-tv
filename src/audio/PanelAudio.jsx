@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Icono from '../ui/Icono.jsx'
 import { VOLUMEN_MAX } from './mezclador.js'
 import { EN_DIRECTO } from './useMezclador.js'
 
@@ -77,7 +78,7 @@ export default function PanelAudio({ audio, camaras }) {
   return (
     <section className="panel-audio">
       <h2>Audio</h2>
-      {!sonando && <p className="aviso-set" role="status">🔇 Haz clic en la página para activar el sonido</p>}
+      {!sonando && <p className="aviso-set" role="status"><Icono nombre="silencio" /> Haz clic en la página para activar el sonido</p>}
       <div className="canales-audio">
         <Canal mezclador={mezclador} canal="pista" nombre="Pista" />
         <Canal mezclador={mezclador} canal="comentarista" nombre="Comentarista" />
@@ -96,13 +97,13 @@ export default function PanelAudio({ audio, camaras }) {
       {micro === 'encendido' ? (
         <div className="fila-botones">
           <button className={`boton ${silenciado ? '' : 'boton-secundario'}`} onClick={() => mezclador.silenciar(!silenciado)} title="Atajo: A">
-            {silenciado ? '🎙 Volver a antena' : '🔇 Silenciar'}
+            <Icono nombre={silenciado ? 'micro' : 'silencio'} /> {silenciado ? 'Volver a antena' : 'Silenciar'}
           </button>
           <button className="boton boton-secundario" onClick={() => mezclador.apagarMicro()}>Apagar micro</button>
         </div>
       ) : (
         <button className="boton" onClick={() => mezclador.encenderMicro()} disabled={micro === 'abriendo'}>
-          🎙 Activar comentarista
+          <Icono nombre="micro" /> Activar comentarista
         </button>
       )}
       {error && <p className="aviso-set" role="alert">{error}</p>}
