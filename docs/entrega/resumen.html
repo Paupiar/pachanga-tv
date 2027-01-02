@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Pachanga TV · Resumen ejecutivo</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm }
+  * { box-sizing: border-box }
+  body { margin: 0; font: 9.6pt/1.37 'Segoe UI', system-ui, sans-serif; color: #1d2433 }
+  header { border-bottom: 2.5pt solid #e85d04; padding-bottom: 5pt; margin-bottom: 7pt }
+  h1 { font-size: 19pt; margin: 0 } header p { margin: 1pt 0 }
+  h2 { font-size: 12pt; color: #b84700; margin: 9pt 0 3pt } p { margin: 0 0 5pt }
+  table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 3pt 0 6pt } th, td { border: .5pt solid #b9c0cd; padding: 2.5pt 5pt; text-align: left; vertical-align: top } th { background: #eef0f5 }
+  code { font-size: 8.2pt } .fotos { display: grid; grid-template-columns: 1.02fr 1.26fr; gap: 8pt; margin: 5pt 0 } figure { margin: 0 } img { width: 100%; display: block; border: .5pt solid #b9c0cd } figcaption { font-size: 8pt; color: #556; margin-top: 2pt }
+  .esquema { text-align: center; background: #eef0f5; padding: 5pt; margin: 4pt 0 6pt; font-weight: 600 } .esquema small { display: block; font-weight: 400 }
+  mark { background: #ffe08a } .segunda { break-before: page }
+</style>
+<header>
+  <h1>Pachanga TV</h1>
+  <p><strong>La tele de tu equipo, hecha con los móviles de la grada</strong></p>
+  <p>Pau Pia Ricart · Dazhan Hong · Jesús Caminero · Iris Diaz — EDAMM, Máster MUTAV (UPV)</p>
+  <p>Web: <a href="https://pachanga-tv.vercel.app">pachanga-tv.vercel.app</a> · Git: <a href="https://github.com/Paupiar/pachanga-tv">github.com/Paupiar/pachanga-tv</a> · Vídeo: <mark>PENDIENTE: enlace de OneDrive</mark></p>
+</header>
+
+<h2>¿Qué? Objetivo de la app</h2>
+<p>Pachanga TV es una web que convierte los móviles de la gente que va a un partido en las cámaras de una retransmisión en directo. Funciona en el navegador, sin cuentas y sin instalar nada. Tiene tres vistas, con su mockup en <code>docs/mockup</code>:</p>
+<table>
+  <tr><th style="width:17%">Vista</th><th style="width:25%">Dispositivo</th><th>Qué hace</th></tr>
+  <tr><td>Cámara</td><td>Móvil en la grada</td><td>Entra escaneando un QR y envía imagen y sonido. Avisa cuando está en directo.</td></tr>
+  <tr><td>Realizador</td><td>Portátil en el pabellón</td><td>Elige el plano, lleva el marcador de fútbol sala o vóley, lanza repeticiones a cámara lenta y mezcla la pista con un comentarista.</td></tr>
+  <tr><td>Espectador</td><td>Cualquiera, en casa</td><td>Abre un enlace y ve la emisión ya montada. Hasta 5 a la vez.</td></tr>
+</table>
+<div class="fotos">
+  <figure><img src="../capturas/realizador.png"><figcaption>Panel del realizador.</figcaption></figure>
+  <figure><img src="../capturas/repeticion.png"><figcaption>Lo que ve la familia durante una repetición. Imagen de cámara simulada.</figcaption></figure>
+</div>
+
+<h2>¿Por qué? Motivación y contexto</h2>
+<p>Los partidos de los clubes pequeños no salen en ninguna parte. Quien no puede ir, como una abuela, un familiar que vive lejos o un jugador lesionado, se conforma con clips sueltos por mensajería. Una retransmisión con varias cámaras necesita equipo y personal que estos clubes no pueden pagar. Sin embargo, en la grada ya hay varios móviles con buena cámara.</p>
+<p>Nuestra propuesta es unirlos. La diferencia con una videollamada o un directo desde un solo móvil es la <strong>realización</strong>: varios planos, marcador, repeticiones y comentarista, al alcance de cualquiera con un portátil.</p>
+<p>Como en la grada suele haber menores, la privacidad forma parte del diseño. La cámara no se enciende hasta aceptar un aviso, el vídeo viaja cifrado y no se graba en ningún servidor, y solo lo ve quien tiene el enlace o el código de la sala.</p>
+
+<h2 class="segunda">¿Cómo? Relación con la asignatura</h2>
+<div class="esquema">2 móviles → WebRTC → portátil (canvas + Web Audio) → WebRTC → espectadores<small>El portátil une el vídeo del canvas y el audio mezclado en un solo MediaStream y lo envía a cada espectador.</small></div>
+<table>
+  <tr><th style="width:20%">Tecnología</th><th>Para qué la usamos</th><th style="width:24%">Dónde (<code>src/</code>)</th></tr>
+  <tr><td>WebRTC y PeerJS</td><td>Envío de cámaras y emisión. Latido cada 2 s y hasta 10 reintentos si se corta. STUN, y TURN si la red impide la conexión directa.</td><td><code>net/</code></td></tr>
+  <tr><td>getStats</td><td>Fotogramas, bitrate y pérdidas de cada cámara, resumidos en un semáforo.</td><td><code>net/calidad.js</code></td></tr>
+  <tr><td>Canvas y captureStream</td><td>Composición a 1280×720 y 30 fps: plano elegido, transiciones, marcador, rótulos y estadísticas dentro del vídeo.</td><td><code>realizacion/</code></td></tr>
+  <tr><td>OffscreenCanvas e ImageBitmap</td><td>Búfer con los últimos 5 s de cada cámara y repetición a 0,5×, según el instante en que se grabó cada fotograma.</td><td><code>replay/</code></td></tr>
+  <tr><td>Web Audio</td><td>Mezcla de pista y comentarista con faders, vúmetros y limitador.</td><td><code>audio/</code></td></tr>
+  <tr><td>getUserMedia y Wake Lock</td><td>Cámara trasera y micro del móvil, sin que se apague la pantalla.</td><td><code>views/Camara.jsx</code></td></tr>
+  <tr><td>React y PWA</td><td>Tres vistas con rutas. Instalable, con manifest y service worker.</td><td><code>views/</code>, <code>ui/</code>, <code>public/</code></td></tr>
+</table>
+<p><strong>Pruebas.</strong> Con dispositivos simulados y 3 espectadores, el portátil usó un 25 % de CPU y 5,2 Mb/s de subida. También se ha probado con móviles reales. <mark>PENDIENTE: resultado del partido real (fecha, red, duración y fallos).</mark></p>
+<p><strong>Limitaciones.</strong> El portátil envía un vídeo por espectador, así que el máximo es 5; para más haría falta un servidor SFU. El TURN es gratuito y tiene un límite de datos. La repetición se guarda a 640 píxeles de ancho para ahorrar memoria.</p>
+
+<h2>¿Quién? Roles y aportaciones a Git</h2>
+<table>
+  <tr><th style="width:19%">Persona y rol</th><th>Qué ha hecho</th><th style="width:25%">Git</th></tr>
+  <tr><td><strong>Pau Pia Ricart</strong><br>A · Conexiones</td><td>Base del proyecto, QR, recepción de cámaras, emisión, reconexión, TURN y calidad. En realización, primera versión del marcador, rótulo, cortinilla y estadísticas.</td><td>PR 1–9 y 12 · 16 commits</td></tr>
+  <tr><td><strong>Dazhan Hong</strong><br>B · Realización</td><td>Compositor en canvas, nombres y colores, atajos de teclado y marcador de fútbol sala con reloj. En producto, aviso de privacidad y consentimiento.</td><td>PR 13 y 14 · 6 commits (usuario SaltHeart2)</td></tr>
+  <tr><td><strong>Jesús Caminero</strong><br>C · Repetición y audio</td><td>Búfer de 5 s, repetición a cámara lenta, mezclador, panel de audio y sonido del espectador.</td><td>PR 10 y 11 · 7 commits (usuario jcammed)</td></tr>
+  <tr><td><strong>Iris Diaz</strong><br>D · Producto</td><td>Mockup, diseño de las vistas, PWA, README, guion y montaje del vídeo y coordinación de este documento.</td><td><mark>PENDIENTE: números de PR y commits</mark></td></tr>
+</table>
+<p>Nos hemos organizado con tarjetas de <a href="https://trello.com/b/Pn1I00Xc/pachanga-tv-proyecto-edamm">Trello</a> y ramas de Git con pull request; <code>main</code> se publica sola en Vercel. Parte del código se ha escrito con ayuda de Claude Code, que figura como coautor en esos commits. <mark>Recuento a 2 de enero: actualizar antes de entregar.</mark></p>
+</html>
