@@ -13,6 +13,7 @@ export const EQUIPOS = {
 }
 
 export const DURACION_PARTE = 20 * 60 * 1000
+export const TIEMPO_MAX = (99 * 60 + 59) * 1000
 
 export const marcadorInicial = {
   deporte: 'futsal',
@@ -88,6 +89,10 @@ export function marcadorReducer(m, accion) {
       const arrancar = m.fin === null && restante > 0
       return { ...m, restante, fin: arrancar ? accion.ahora + restante : null }
     }
+    // El realizador corrige el tiempo a mano. El reloj se queda parado.
+    case 'ajustar-tiempo':
+      if (m.deporte !== 'futsal') return m
+      return { ...m, restante: Math.min(TIEMPO_MAX, Math.max(0, accion.ms)), fin: null }
     case 'segunda-parte':
       if (m.deporte !== 'futsal' || m.parte !== 1) return m
       return {

@@ -9,6 +9,7 @@ import { crearPintorMarcador, ganadorSet } from '../realizacion/marcador.js'
 import { atajoDeTecla, esEscribiendo } from '../realizacion/atajos.js'
 import AyudaAtajos from '../realizacion/AyudaAtajos.jsx'
 import { ESTADISTICAS_MS, pintarEstadisticas } from '../realizacion/estadisticas.js'
+import { GOL_MS, pintarGol } from '../realizacion/gol.js'
 import { useMarcador } from '../realizacion/useMarcador.js'
 import { useRepeticion } from '../replay/useRepeticion.js'
 import PanelMarcador from '../realizacion/PanelMarcador.jsx'
@@ -63,7 +64,7 @@ export default function Realizador() {
   const canvasRef = useRef(null)
 
   const compositorRef = useRef(null)
-  const [marcador, enviarMarcador] = useMarcador()
+  const [marcador, enviarAlMarcador] = useMarcador()
   const [pintarMarcador] = useState(crearPintorMarcador)
   const { repetir, volver, repitiendo, aviso } = useRepeticion(compositorRef, camaras)
 
@@ -133,6 +134,29 @@ export default function Realizador() {
       compositor?.setCapa('estadisticas', null)
     }
   }, [estadisticasDesde, marcador])
+
+  // Animación de gol: { equipo, desde } mientras dura, o null
+  const [gol, setGol] = useState(null)
+  useEffect(() => {
+    if (!gol) return
+    const compositor = compositorRef.current
+    compositor?.setCapa('gol', (ctx, w, h, ahora) => pintarGol(ctx, w, h, ahora - gol.desde, marcador, gol.equipo))
+    const fin = setTimeout(() => setGol(null), gol.desde + GOL_MS - performance.now())
+    return () => {
+      clearTimeout(fin)
+      compositor?.setCapa('gol', null)
+    }
+  }, [gol, marcador])
+
+  // Todo lo que cambia el marcador (botones y atajos) pasa por aquí
+  function enviarMarcador(accion) {
+    enviarAlMarcador(accion)
+    if (accion.tipo === 'suma' && marcador.deporte === 'futsal') {
+      setGol({ equipo: accion.equipo, desde: performance.now() })
+    } else if (accion.tipo === 'resta' || accion.tipo === 'reiniciar') {
+      setGol(null) // Era un error: la celebración se corta
+    }
+  }
 
   // Dibujar el QR cuando ya tenemos sala
   useEffect(() => {

@@ -733,6 +733,38 @@ kbd {
   color: #ffd166;
 }
 
+/* Con el reloj parado, los minutos y segundos se pueden escribir */
+.reloj-editor {
+  display: flex;
+  align-items: center;
+  gap: .2rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffd166;
+}
+
+.reloj-editor input {
+  width: 2.1em;
+  padding: .1rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--fondo);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+}
+
+.reloj-editor input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.reloj-nota {
+  margin: 0;
+}
+
 /* Cada equipo: color y nombre editables arriba, puntos y sets abajo */
 .equipo-marcador {
   display: flex;
