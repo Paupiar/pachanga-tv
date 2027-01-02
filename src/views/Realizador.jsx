@@ -15,6 +15,7 @@ import { useRepeticion } from '../replay/useRepeticion.js'
 import PanelMarcador from '../realizacion/PanelMarcador.jsx'
 import { useMezclador } from '../audio/useMezclador.js'
 import PanelAudio from '../audio/PanelAudio.jsx'
+import Icono from '../ui/Icono.jsx'
 import BotonCopiar from '../ui/BotonCopiar.jsx'
 import { usePantallaEncendida } from '../ui/usePantallaEncendida.js'
 
@@ -230,7 +231,7 @@ export default function Realizador() {
   return (
     <main className="realizador">
       <header className="barra-superior">
-        <h1>🎬 Pachanga TV · Realización</h1>
+        <h1><span className="logo">Pachanga TV</span> Realización</h1>
         <span className={`insignia ${hayError ? 'error' : sala ? 'online' : 'offline'}`}>{estado}</span>
       </header>
 
@@ -244,10 +245,10 @@ export default function Realizador() {
         />
         <div className="repeticion">
           {repitiendo ? (
-            <button className="boton boton-grande" onClick={volver} title="Atajo: R">■ Volver al directo</button>
+            <button className="boton boton-grande" onClick={volver} title="Atajo: R"><Icono nombre="parar" /> Volver al directo</button>
           ) : (
             <button className="boton boton-grande" onClick={() => repetir(camaraActiva)} disabled={!camaraActiva} title="Atajo: R">
-              ⟲ REPETICIÓN
+              <Icono nombre="repetir" /> REPETICIÓN
             </button>
           )}
           {aviso && <span className="pequeno" role="status">{aviso}</span>}
@@ -274,13 +275,13 @@ export default function Realizador() {
               </button>
               {c.conectada && (
                 <button className="boton boton-secundario boton-repetir" onClick={() => repetir(c)} disabled={repitiendo}>
-                  ⟲ Repetir {c.nombre}
+                  <Icono nombre="repetir" /> Repetir {c.nombre}
                 </button>
               )}
               {c.conectada && <Calidad datos={calidad.camaras[c.id]} />}
               {!c.conectada && (
                 <button className="miniatura-quitar" onClick={() => quitarCamara(c.id)} aria-label={`Quitar ${c.nombre}`}>
-                  ✕
+                  <Icono nombre="cerrar" />
                 </button>
               )}
             </div>
@@ -312,7 +313,7 @@ export default function Realizador() {
           <>
             <h2>Espectadores</h2>
             <p className="contador-espectadores">
-              👀 {espectadores} {espectadores === 1 ? 'espectador' : 'espectadores'}
+              <Icono nombre="ojo" /> {espectadores} {espectadores === 1 ? 'espectador' : 'espectadores'}
               <span className="pequeno"> (máx. {MAX_ESPECTADORES})</span>
             </p>
             {espectadores > 0 && (

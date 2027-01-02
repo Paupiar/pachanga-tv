@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 
 export default function Privacidad() {
   return (
-    <main className="privacidad">
+    <main className="privacidad claro">
       <h1>Aviso de privacidad</h1>
       <p className="pequeno">Pachanga TV · Proyecto de la asignatura EDAMM (MUTAV, UPV)</p>
 

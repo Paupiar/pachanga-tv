@@ -4,6 +4,7 @@
 // ────────────────────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import Icono from '../ui/Icono.jsx'
 import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
 
 export default function Espectador() {
@@ -57,8 +58,8 @@ export default function Espectador() {
 
   if (!sala) {
     return (
-      <main className="centrado">
-        <h1>📺 Pachanga TV</h1>
+      <main className="centrado claro">
+        <h1 className="logo">Pachanga TV</h1>
         <p>Abre el enlace que te ha pasado el realizador o escribe el código de la sala.</p>
         <form
           className="codigo-sala"
@@ -106,12 +107,12 @@ export default function Espectador() {
             setSilencio(false)
           }}
         >
-          🔊 Activar sonido
+          <Icono nombre="sonido" /> Activar sonido
         </button>
       )}
       {!stream && (
-        <div className="espectador-espera">
-          <h1>📺 Pachanga TV</h1>
+        <div className="espectador-espera claro">
+          <h1 className="logo">Pachanga TV</h1>
           <p>{estado}</p>
           {puedeReintentar && (
             <button className="boton" onClick={() => enlaceRef.current?.reintentar()}>Reintentar</button>

@@ -8,6 +8,7 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { idDeCamara } from '../net/peer.js'
 import { crearEnlace, MAX_INTENTOS } from '../net/enlace.js'
 import { useVertical } from '../net/useVertical.js'
+import Icono from '../ui/Icono.jsx'
 import ZoomCamara from '../ui/ZoomCamara.jsx'
 import { usePantallaEncendida } from '../ui/usePantallaEncendida.js'
 
@@ -150,7 +151,7 @@ export default function Camara() {
       await sustituirPistas(nuevo.getTracks())
     } catch (err) {
       console.error(err)
-      setFallo('⚠ La cámara se ha parado. Recarga la página')
+      setFallo('La cámara se ha parado. Recarga la página')
     } finally {
       recuperandoRef.current = false
     }
@@ -167,7 +168,7 @@ export default function Camara() {
 
   if (!sala) {
     return (
-      <main className="centrado">
+      <main className="centrado claro">
         <h1>Falta la sala</h1>
         <p>Abre esta página escaneando el QR del realizador.</p>
         <Link className="boton" to="/">Volver al inicio</Link>
@@ -177,9 +178,9 @@ export default function Camara() {
 
   if (!empezado) {
     return (
-      <main className="centrado camara-previa">
+      <main className="centrado claro camara-previa">
         <div>
-          <h1>📱 Cámara de Pachanga TV</h1>
+          <h1><Icono nombre="movil" /> Cámara de Pachanga TV</h1>
           <p>
             Vas a emitir imagen y sonido en directo para la sala <code>{sala}</code>.
           </p>
@@ -204,7 +205,7 @@ export default function Camara() {
               y tengo permiso de las personas que aparecen en cámara.
             </span>
           </label>
-          <p>📐 Pon el móvil en horizontal.</p>
+          <p><Icono nombre="girar" /> Pon el móvil en horizontal.</p>
           <button
             className="boton boton-grande"
             onClick={() => { setEmpezado(true); ponerEnHorizontal() }}
@@ -231,7 +232,7 @@ export default function Camara() {
       </div>
       {vertical && (
         <div className="camara-girar" role="alert">
-          <span className="camara-girar-icono" aria-hidden="true">📱</span>
+          <span className="camara-girar-icono" aria-hidden="true"><Icono nombre="movil" /></span>
           <h1>Gira el móvil</h1>
           <p>Solo se puede grabar en horizontal.</p>
           <p className="pequeno">¿No gira? Quita el bloqueo de rotación del móvil.</p>

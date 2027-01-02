@@ -1,16 +1,39 @@
 /* ─── Estilos comunes · Rol D ─────────────────────────────────────────────── */
 :root {
-  --fondo: #0b1020;
-  --panel: #151c33;
-  --borde: #273150;
-  --texto: #e8ecf5;
-  --suave: #9aa4bf;
-  --acento: #e85d04;
-  --directo: #e5383b;
+  /* Oscuro: realizador y vídeo, para que destaque la imagen */
+  --fondo: #0b2620;
+  --panel: #12382f;
+  --tecla: #1f4d41;
+  --borde: #28594c;
+  --texto: #f2f7f4;
+  --suave: #a9c9bd;
+  --acento: #8fe0b8;
+  --sobre-acento: #06251b;
+  --directo: #d9232b; /* Solo para lo que está en directo */
   --ok: #2bb673;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --aviso: #ffd166;
+  --titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-family: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--texto);
   background: var(--fondo);
+}
+
+/* Claro: portada, privacidad y pantallas de espera */
+.claro {
+  --fondo: #f5f4ee;
+  --panel: #ffffff;
+  --tecla: #e3e9e1;
+  --borde: #c3cec5;
+  --texto: #0c2b24;
+  --suave: #48605a;
+  --acento: #0f5c49;
+  --sobre-acento: #ffffff;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+:root:has(.claro) {
+  background: #f5f4ee; /* También al estirar la página más allá del borde */
 }
 
 * {
@@ -23,14 +46,13 @@ body {
 }
 
 h1 {
-  font-size: 1.5rem;
+  font: 600 1.8rem/1.1 var(--titulos);
   margin: 0 0 .5rem;
 }
 
 h2 {
-  font-size: .85rem;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font: 600 1.05rem/1.2 var(--titulos);
+  letter-spacing: .02em;
   color: var(--suave);
   margin: 0 0 .5rem;
 }
@@ -38,22 +60,21 @@ h2 {
 code {
   background: var(--panel);
   padding: .1em .35em;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 a {
-  color: #8ab4ff;
+  color: var(--acento);
 }
 
 .boton {
   display: inline-block;
   border: 0;
-  border-radius: 10px;
+  border-radius: 0;
   cursor: pointer;
   background: var(--acento);
-  color: white;
-  font: inherit;
-  font-weight: 600;
+  color: var(--sobre-acento);
+  font: 600 1.1rem/1.25 var(--titulos);
   padding: .6rem 1rem;
   text-decoration: none;
   text-align: center;
@@ -64,14 +85,36 @@ a {
   cursor: default;
 }
 
+.boton:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -5px; /* Por dentro: los botones en diagonal recortan lo de fuera */
+}
+
 .boton-secundario {
-  background: var(--panel);
+  background: var(--tecla);
+  color: var(--texto);
   border: 1px solid var(--borde);
 }
 
 .boton-grande {
-  font-size: 1.15rem;
-  padding: .9rem 1.4rem;
+  font-size: 1.4rem;
+  padding: .8rem 1.8rem;
+  clip-path: polygon(.8rem 0, 100% 0, calc(100% - .8rem) 100%, 0 100%);
+}
+
+.icono {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo {
+  font: italic 800 3.4rem/.9 var(--titulos);
 }
 
 .insignia {
@@ -105,10 +148,10 @@ a {
 }
 
 .aviso {
-  background: #3a2a10;
+  background: var(--tecla);
   border-left: 4px solid var(--acento);
   padding: .7rem 1rem;
-  border-radius: 6px;
+  border-radius: 0;
   max-width: 32rem;
 }
 
@@ -125,34 +168,108 @@ a {
   text-align: center;
 }
 
-.inicio h1 {
-  font-size: 2.6rem;
+/* Portada: contenido a la izquierda y franja en diagonal a la derecha */
+.inicio {
+  position: relative;
+  overflow: hidden;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2rem max(1.5rem, 7vw);
+  text-align: left;
+}
+
+.inicio > * {
+  position: relative;
+  max-width: 54vw;
+}
+
+.inicio > .inicio-pista {
+  position: absolute;
+  top: 0;
+  right: -6vw;
+  width: 38vw;
+  max-width: none;
+  height: 100%;
+  background: var(--acento);
+  clip-path: polygon(38% 0, 100% 0, 100% 100%, 0 100%);
+  fill: none;
+  stroke: rgba(255, 255, 255, .3);
+  stroke-width: 4;
+}
+
+.inicio .logo {
+  margin: 0 0 .1em;
+  font-size: clamp(4rem, 11vw, 8.5rem);
 }
 
 .lema {
+  margin: 0;
   color: var(--suave);
-  margin-top: -.5rem;
+  font-size: 1.2rem;
 }
 
-.inicio-botones {
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pasos li {
   display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  gap: .2rem;
 }
 
-.nota {
+.pasos .icono {
+  width: 2rem;
+  height: 2rem;
+  color: var(--acento);
+}
+
+.pasos strong {
+  font: 600 1.35rem/1.2 var(--titulos);
+}
+
+.pasos span {
   color: var(--suave);
-  font-size: .9rem;
+  font-size: .95rem;
 }
 
 .inicio-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
   margin: 0;
-  font-size: .9rem;
 }
 
-.inicio-pie a {
-  color: var(--suave);
+@media (max-width: 700px) {
+  .inicio > * {
+    max-width: calc(100% - 2.5rem);
+  }
+
+  .inicio > .inicio-pista {
+    right: 0;
+    width: 4.5rem;
+  }
+
+  .pasos {
+    grid-template-columns: 1fr;
+    gap: .9rem;
+  }
+
+  .pasos li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    column-gap: .8rem;
+  }
+
+  .pasos .icono {
+    grid-row: span 2;
+  }
 }
 
 /* Consentimiento antes de encender la cámara (móvil) */
@@ -178,7 +295,7 @@ a {
 }
 
 .consentimiento a {
-  color: #8ab4ff;
+  color: var(--acento);
 }
 
 /* Aviso de privacidad (/privacidad) */
@@ -203,7 +320,7 @@ a {
 }
 
 .privacidad p {
-  color: #cfd6e8;
+  color: var(--suave);
 }
 
 .privacidad > p:last-child {
@@ -223,7 +340,7 @@ a {
   min-width: 0;
   padding: .6rem .8rem;
   border: 1px solid var(--borde);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--texto);
   font: inherit;
@@ -362,6 +479,12 @@ a {
   grid-template-areas: "barra barra barra" "camaras monitor lateral";
 }
 
+.barra-superior .logo {
+  margin-right: .5rem;
+  font-size: 1.15em;
+  color: var(--acento);
+}
+
 .barra-superior {
   grid-area: barra;
   display: flex;
@@ -378,7 +501,7 @@ a {
   width: 100%;
   aspect-ratio: 16 / 9;
   background: black;
-  border-radius: 10px;
+  border-radius: 0;
   border: 3px solid var(--directo);
   object-fit: contain;
   display: block;
@@ -422,7 +545,7 @@ kbd {
   padding: .1em .35em;
   border: 1px solid var(--borde);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: 0;
   background: var(--fondo);
   color: var(--texto);
   font: inherit;
@@ -437,7 +560,7 @@ kbd {
   margin: .75rem 0 0;
   padding: 0;
   border: 1px solid var(--borde);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--suave);
   font-size: .95rem;
@@ -531,7 +654,7 @@ kbd {
   min-height: 5rem;
   padding: .5rem .35rem;
   border: 1px solid var(--borde);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--fondo);
   text-align: center;
 }
@@ -553,13 +676,13 @@ kbd {
 /* Las teclas que más se usan (+1) destacan sobre las de restar */
 .atajo-tecla.suma {
   border-color: var(--acento);
-  background: rgba(232, 93, 4, .13);
+  background: rgba(143, 224, 184, .1);
 }
 
 .atajo-tecla.suma kbd {
   border-color: var(--acento);
   background: var(--acento);
-  color: white;
+  color: var(--sobre-acento);
 }
 
 .atajo-tecla.resta {
@@ -584,7 +707,7 @@ kbd {
   width: 200px;
   padding: 0;
   border: 3px solid var(--borde);
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   background: black;
   color: var(--texto);
@@ -606,7 +729,7 @@ kbd {
   top: .3rem;
   background: rgba(0, 0, 0, .6);
   padding: .1rem .4rem;
-  border-radius: 4px;
+  border-radius: 0;
   font-size: .8rem;
 }
 
@@ -617,7 +740,7 @@ kbd {
 .lateral {
   grid-area: lateral;
   background: var(--panel);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -647,7 +770,7 @@ kbd {
 .qr {
   align-self: center;
   background: white;
-  border-radius: 8px;
+  border-radius: 0;
   width: 150px !important;
   height: auto !important;
 }
@@ -716,7 +839,7 @@ kbd {
   right: .4rem;
   top: .4rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   padding: .2rem .5rem;
   background: rgba(0, 0, 0, .6);
   color: white;
@@ -759,6 +882,19 @@ kbd {
   padding: .5rem .6rem;
 }
 
+/* El color de acento se guarda para REPETICIÓN y para lo que pide atención:
+   un set que se puede cerrar o el comentarista silenciado */
+.panel-marcador .boton,
+.panel-audio .boton {
+  background: var(--tecla);
+  color: var(--texto);
+}
+
+.fila-botones .boton:not(.boton-secundario):not(:disabled) {
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+
 .reloj-partido {
   display: flex;
   justify-content: space-between;
@@ -767,9 +903,9 @@ kbd {
 }
 
 .reloj-partido strong {
-  font-size: 1.65rem;
+  font: 600 2rem/1 var(--titulos);
   font-variant-numeric: tabular-nums;
-  color: #ffd166;
+  color: var(--acento);
 }
 
 /* Con el reloj parado, los minutos y segundos se pueden escribir */
@@ -777,16 +913,15 @@ kbd {
   display: flex;
   align-items: center;
   gap: .2rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #ffd166;
+  font: 600 1.9rem/1 var(--titulos);
+  color: var(--acento);
 }
 
 .reloj-editor input {
   width: 2.1em;
   padding: .1rem;
   border: 1px solid var(--borde);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--fondo);
   color: inherit;
   font: inherit;
@@ -812,7 +947,7 @@ kbd {
   padding: .4rem .5rem;
   border: 1px solid var(--borde);
   border-left: 5px solid var(--borde);
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .equipo-config {
@@ -827,7 +962,7 @@ kbd {
   height: 2rem;
   padding: 0;
   border: 1px solid var(--borde);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--fondo);
   cursor: pointer;
 }
@@ -838,7 +973,7 @@ kbd {
   width: 100%;
   padding: .3rem .45rem;
   border: 1px solid var(--borde);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--fondo);
   color: var(--texto);
   font: inherit;
@@ -868,6 +1003,12 @@ kbd {
   padding: .35rem .5rem;
 }
 
+/* Sumar destaca sobre restar, para no confundirlos con prisa */
+.panel-marcador .equipo-puntos .boton:not(.boton-secundario) {
+  border: 1px solid var(--acento);
+  color: var(--acento);
+}
+
 .equipo-puntos small {
   color: var(--suave);
   font-size: .75rem;
@@ -885,8 +1026,8 @@ kbd {
 
 .aviso-set {
   margin: 0;
-  color: #ffd166;
-  font-weight: 700;
+  color: var(--aviso);
+  font-weight: 600;
 }
 
 .racha {
@@ -932,7 +1073,7 @@ kbd {
 
 .vumetro {
   background: var(--fondo);
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .origen-pista select {
@@ -940,7 +1081,7 @@ kbd {
   margin-top: .25rem;
   padding: .4rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--fondo);
   color: var(--texto);
   font: inherit;

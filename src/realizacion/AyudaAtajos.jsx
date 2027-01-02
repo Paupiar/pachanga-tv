@@ -4,6 +4,8 @@
 // lista larga: los puntos forman un bloque de 2×2 y el resto los rodea.
 // ────────────────────────────────────────────────────────────────────────────
 
+import Icono from '../ui/Icono.jsx'
+
 // Cada fila ocupa las columnas físicas Q-A-Z, W-S-X, E-D-C y R-F-V.
 // `null` deja un hueco para que las teclas queden alineadas como en el teclado.
 const FILAS = [
@@ -41,7 +43,7 @@ function Tecla({ tecla, texto, tipo = '' }) {
 export default function AyudaAtajos({ futsal }) {
   return (
     <details className="ayuda-atajos">
-      <summary>⌨ Atajos de teclado</summary>
+      <summary><Icono nombre="teclado" /> Atajos de teclado</summary>
 
       <div className="ayuda-cuerpo">
         <div className="atajos-diagrama">

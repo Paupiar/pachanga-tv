@@ -3,7 +3,8 @@
 // para que la app abra rápido y también sin red. El directo no pasa por aquí:
 // WebRTC y PeerJS van por su cuenta y siempre necesitan conexión.
 // ────────────────────────────────────────────────────────────────────────────
-const CACHE = 'pachanga-v1'
+// Hay que subir el número si cambia un archivo sin hash, como los iconos
+const CACHE = 'pachanga-v2'
 const FIJOS = ['/manifest.webmanifest', '/iconos/icono.svg', '/iconos/icono-192.png']
 
 // Vite pone un hash en los nombres de /assets, así que se leen del propio HTML
@@ -15,6 +16,11 @@ async function guardarCarcasa() {
   const recursos = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((r) => r[1])
   await cache.put('/', respuesta)
   await cache.addAll([...FIJOS, ...recursos])
+  // Las letras solo aparecen dentro del CSS
+  for (const ruta of recursos.filter((r) => r.endsWith('.css'))) {
+    const css = await (await cache.match(ruta, { ignoreVary: true })).text()
+    await cache.addAll([...css.matchAll(/url\((\/assets\/[^)]+\.woff2)\)/g)].map((r) => r[1]))
+  }
 }
 
 self.addEventListener('install', (e) => {
