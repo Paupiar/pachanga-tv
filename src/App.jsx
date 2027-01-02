@@ -3,8 +3,11 @@ import Camara from './views/Camara.jsx'
 import Realizador from './views/Realizador.jsx'
 import Espectador from './views/Espectador.jsx'
 import Privacidad from './views/Privacidad.jsx'
+import { useInstalar } from './ui/instalar.js'
 
 function Inicio() {
+  const instalar = useInstalar()
+
   return (
     <main className="inicio">
       <h1>Pachanga TV</h1>
@@ -16,6 +19,9 @@ function Inicio() {
       <p className="nota">
         ¿Vas a grabar desde la grada? Escanea el QR que te enseñe el realizador.
       </p>
+      {instalar && (
+        <button className="boton boton-secundario" onClick={instalar}>⬇ Instalar la app</button>
+      )}
       <p className="inicio-pie">
         <Link to="/privacidad">Aviso de privacidad</Link>
       </p>
