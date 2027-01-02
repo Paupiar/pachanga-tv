@@ -18,6 +18,7 @@ export const marcadorInicial = {
   deporte: 'futsal',
   parte: 1,
   restante: DURACION_PARTE,
+  mostrarTiempo: false, // Solo afecta al vídeo que reciben los espectadores.
   fin: null, // Instante de fin en milisegundos; null mientras está parado.
   descanso: null, // Goles de cada equipo al terminar la primera parte.
   local: { puntos: 0, sets: 0 },
@@ -79,6 +80,8 @@ export function ganadorSet(m) {
 export function marcadorReducer(m, accion) {
   const { equipo } = accion
   switch (accion.tipo) {
+    case 'mostrar-tiempo':
+      return { ...m, mostrarTiempo: accion.visible }
     case 'reloj': {
       if (m.deporte !== 'futsal') return m
       const restante = tiempoRestante(m, accion.ahora)
@@ -221,12 +224,16 @@ export function crearPintorMarcador() {
       ctx.fillStyle = 'rgba(8, 12, 26, .88)'
       ctx.fillRect(x, fila, colNombre + colPuntos, 36 * s)
       ctx.font = `700 ${19 * s}px ${FUENTE}`
-      ctx.textAlign = 'left'
+      ctx.textAlign = marcador.mostrarTiempo ? 'left' : 'center'
       ctx.fillStyle = 'white'
-      ctx.fillText(fase(marcador, ms), x + 12 * s, fila + 18 * s)
-      ctx.textAlign = 'right'
-      ctx.fillStyle = '#ffd166'
-      ctx.fillText(textoReloj(ms), x + colNombre + colPuntos - 12 * s, fila + 18 * s)
+      const ancho = colNombre + colPuntos
+      const xFase = marcador.mostrarTiempo ? 12 * s : ancho / 2
+      ctx.fillText(fase(marcador, ms), x + xFase, fila + 18 * s)
+      if (marcador.mostrarTiempo) {
+        ctx.textAlign = 'right'
+        ctx.fillStyle = '#ffd166'
+        ctx.fillText(textoReloj(ms), x + ancho - 12 * s, fila + 18 * s)
+      }
     }
     ctx.restore()
   }

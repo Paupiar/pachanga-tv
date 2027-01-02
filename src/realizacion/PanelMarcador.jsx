@@ -64,6 +64,18 @@ export default function PanelMarcador({ marcador, enviar, equipos = marcador.equ
         <option value="voley">Vóley</option>
       </select>
       {futsal && <Reloj key={marcador.fin} marcador={marcador} enviar={enviar} />}
+      {futsal && (
+        <label className="pequeno">
+          <input
+            type="checkbox"
+            checked={marcador.mostrarTiempo}
+            onChange={(e) => {
+              enviar({ tipo: 'mostrar-tiempo', visible: e.target.checked })
+              e.target.blur() // Permite volver a usar S tras pulsar la casilla.
+            }}
+          /> Mostrar tiempo en la emisión
+        </label>
+      )}
 
       {['local', 'visitante'].map((equipo) => {
         const { nombre, color } = equipos[equipo]
